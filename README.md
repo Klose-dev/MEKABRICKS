@@ -1,6 +1,6 @@
 # MEKABRICKS
 
-MEKABRICKS is a construction materials manufacturer and supplier based in Yaoundé, serving Douala and surrounding areas. We specialise in concrete foundation, building, floor decking and paving blocks, as well as cement and related materials.
+MEKABRICKS is a construction materials manufacturer and supplier serving projects across Cameroon, including Yaoundé and Douala. We specialise in concrete foundation, building, floor decking and paving blocks, as well as cement and related materials.
 
 ## Run locally
 

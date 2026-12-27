@@ -10,7 +10,7 @@ export const productDetails = {
       confirmNote: 'Structural specification and block face size',
       faqs: [
         { question: 'Which foundation block size do I need?', answer: 'The right size depends on the wall design and structural requirements. Share your drawings or dimensions and our team will confirm the available options.' },
-        { question: 'Can foundation blocks be delivered to site?', answer: 'Yes. Share your project location in Yaoundé, Douala or surrounding areas and we will confirm delivery options with your quote.' },
+        { question: 'Can foundation blocks be delivered to site?', answer: 'Yes. Share your project location anywhere in Cameroon, including Yaoundé or Douala, and we will confirm delivery options with your quote.' },
       ],
     },
     building: {
@@ -90,7 +90,7 @@ export const productDetails = {
       confirmNote: 'Spécification structurelle et dimensions du bloc',
       faqs: [
         { question: 'Quelle dimension de bloc de fondation choisir ?', answer: 'La bonne dimension dépend de la conception du mur et des exigences structurelles. Partagez vos plans ou dimensions et notre équipe confirmera les options disponibles.' },
-        { question: 'Les blocs de fondation peuvent-ils être livrés sur chantier ?', answer: 'Oui. Indiquez la localisation de votre projet à Yaoundé, Douala ou dans les environs et nous confirmerons les options de livraison avec votre devis.' },
+        { question: 'Les blocs de fondation peuvent-ils être livrés sur chantier ?', answer: 'Oui. Indiquez la localisation de votre projet partout au Cameroun, notamment à Yaoundé ou Douala, et nous confirmerons les options de livraison avec votre devis.' },
       ],
     },
     building: {

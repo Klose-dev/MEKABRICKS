@@ -82,7 +82,7 @@ export const applySeo = ({ language, categoryId = null }) => {
       telephone: `+${whatsappPhoneNumber}`,
       image: absolute(logo),
       description: fallback.description,
-      areaServed: ['Yaoundé', 'Douala', 'Cameroon'],
+      areaServed: ['Cameroon', 'Yaoundé', 'Douala'],
       knowsLanguage: ['en', 'fr'],
       contactPoint: {
         '@type': 'ContactPoint',

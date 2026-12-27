@@ -6,7 +6,7 @@ export const legalCopy = {
       sections: [
         {
           heading: 'Who we are',
-          body: ['MEKABRICKS is a concrete products manufacturer and supplier serving Yaoundé, Douala and surrounding areas. You can contact us on +237 658 622 178 or through WhatsApp.'],
+          body: ['MEKABRICKS is a concrete products manufacturer and supplier serving projects across Cameroon, including Yaoundé and Douala. You can contact us on +237 658 622 178 or through WhatsApp.'],
         },
         {
           heading: 'What this website stores',
@@ -56,7 +56,7 @@ export const legalCopy = {
       sections: [
         {
           heading: 'Qui nous sommes',
-          body: ['MEKABRICKS est un fabricant et fournisseur de produits en béton basé à Yaoundé et au service de Douala et des environs. Vous pouvez nous contacter au +237 658 622 178 ou sur WhatsApp.'],
+          body: ['MEKABRICKS est un fabricant et fournisseur de produits en béton au service des projets partout au Cameroun, notamment à Yaoundé et Douala. Vous pouvez nous contacter au +237 658 622 178 ou sur WhatsApp.'],
         },
         {
           heading: 'Ce que ce site enregistre',

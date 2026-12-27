@@ -958,7 +958,7 @@ function App() {
                   ['roadmap', c('mapViewRoadmap')], ['satellite', c('mapViewSatellite')], ['hybrid', c('mapViewHybrid')], ['terrain', c('mapViewTerrain')],
                 ].map(([id, label]) => <button key={id} type="button" className={mapView === id ? 'is-selected' : ''} aria-pressed={mapView === id} onClick={() => setMapView(id)}>{label}</button>)}
               </div>
-              {!confirmedAddress && <div className="map-area-note"><MapPin size={16} /><span>{language === 'fr' ? 'Carte centrée sur le Cameroun ; adresse exacte de MEKABRICKS à confirmer. Service à Yaoundé, Douala et environs.' : 'Map centered on Cameroon; exact MEKABRICKS address is not confirmed. Serving Yaoundé, Douala and surrounding areas.'}</span></div>}
+              {!confirmedAddress && <div className="map-area-note"><MapPin size={16} /><span>{language === 'fr' ? 'Carte centrée sur le Cameroun ; adresse exacte de MEKABRICKS à confirmer. Projets servis partout au Cameroun, notamment à Yaoundé et Douala.' : 'Map centered on Cameroon; exact MEKABRICKS address is not confirmed. Serving projects across Cameroon, including Yaoundé and Douala.'}</span></div>}
             </div>
           </div>
         </section>
