@@ -195,8 +195,6 @@ function App() {
   const [contactName, setContactName] = useState('')
   const [projectLocation, setProjectLocation] = useState('')
   const [enquiry, setEnquiry] = useState('')
-  const [geoState, setGeoState] = useState({ status: 'idle', coordinates: null })
-  const [mapView, setMapView] = useState('roadmap')
   const [footerVisible, setFooterVisible] = useState(false)
   const menuButtonRef = useRef(null)
   const footerRef = useRef(null)
@@ -617,19 +615,6 @@ function App() {
     trackEvent('legal_open', { document: type })
   }
 
-  const findMyLocation = () => {
-    if (!navigator.geolocation) {
-      setGeoState({ status: 'unsupported', coordinates: null })
-      return
-    }
-    setGeoState({ status: 'loading', coordinates: null })
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => setGeoState({ status: 'ready', coordinates: { lat: coords.latitude, lng: coords.longitude } }),
-      () => setGeoState({ status: 'denied', coordinates: null }),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
-    )
-  }
-
   const openLightbox = (index, trigger) => {
     lightboxTriggerRef.current = trigger
     setLightboxIndex(index)
@@ -649,11 +634,7 @@ function App() {
   ]
   const confirmedAddress = business.address?.trim() || ''
   const mapSearchArea = confirmedAddress || 'Cameroon'
-  const mapViewCodes = { roadmap: 'm', satellite: 'k', hybrid: 'h', terrain: 'p' }
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapSearchArea)}`
-  const directionsUrl = confirmedAddress && geoState.coordinates
-    ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${geoState.coordinates.lat},${geoState.coordinates.lng}`)}&destination=${encodeURIComponent(confirmedAddress)}`
-    : null
   const activeProduct = products.find((item) => item.id === activeCategory) || null
   const activeDetail = activeProduct ? productDetail(language, activeProduct.id) : null
   const legalDocument = legalOpen ? legalCopy[language]?.[legalOpen] || legalCopy.en[legalOpen] : null
@@ -943,21 +924,10 @@ function App() {
           <div className="site-wrap location-layout">
             <div className="location-copy"><p className="eyebrow">{c('mapKicker')}</p><h2 id="location-title">{c('mapTitle')}</h2><p>{c('mapBody')}</p>
               <div className="location-card"><span className="location-icon"><MapPin size={21} /></span><div><strong>{business.address || c('locationNotConfirmed')}</strong><p>{business.address || c('locationFallback')}</p></div></div>
-              <div className="location-actions">
-                <button className="button button-secondary" type="button" onClick={findMyLocation} disabled={geoState.status === 'loading'}><MapPin size={17} />{geoState.status === 'loading' ? (language === 'fr' ? 'Recherche…' : 'Finding location…') : c('useMyLocation')}</button>
-                <a className="button button-primary" href={googleMapsUrl} target="_blank" rel="noreferrer">{c('googleMaps')} <ArrowRight size={16} /></a>
-              </div>
-              {geoState.status === 'ready' && <p className="geo-message"><Check size={16} />{c('currentLocationReady')}{directionsUrl && <a href={directionsUrl} target="_blank" rel="noreferrer">{c('route')}</a>}</p>}
-              {geoState.status === 'unsupported' && <p className="geo-message is-error">{c('locationUnsupported')}</p>}
-              {geoState.status === 'denied' && <p className="geo-message is-error">{c('locationDenied')}</p>}
+              <p className="map-scroll-hint"><MapPin size={16} />{c('mapScrollHint')}</p>
             </div>
             <div className={`map-live-wrap${confirmedAddress ? '' : ' is-area-only'}`}>
-              <iframe className="map-embed" title={confirmedAddress || (language === 'fr' ? 'Carte Google Maps du Cameroun' : 'Google Maps view of Cameroon')} src={`https://www.google.com/maps?q=${encodeURIComponent(mapSearchArea)}&t=${mapViewCodes[mapView]}&z=${confirmedAddress ? 15 : 6}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-              <div className="map-view-switch" role="group" aria-label={language === 'fr' ? 'Type de carte' : 'Map view'}>
-                {[
-                  ['roadmap', c('mapViewRoadmap')], ['satellite', c('mapViewSatellite')], ['hybrid', c('mapViewHybrid')], ['terrain', c('mapViewTerrain')],
-                ].map(([id, label]) => <button key={id} type="button" className={mapView === id ? 'is-selected' : ''} aria-pressed={mapView === id} onClick={() => setMapView(id)}>{label}</button>)}
-              </div>
+              <iframe className="map-embed" title={confirmedAddress || (language === 'fr' ? 'Carte Google Maps du Cameroun' : 'Google Maps view of Cameroon')} src={`https://www.google.com/maps?q=${encodeURIComponent(mapSearchArea)}&z=${confirmedAddress ? 15 : 6}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
               {!confirmedAddress && <div className="map-area-note"><MapPin size={16} /><span>{language === 'fr' ? 'Carte centrée sur le Cameroun ; adresse exacte de MEKABRICKS à confirmer. Projets servis partout au Cameroun, notamment à Yaoundé et Douala.' : 'Map centered on Cameroon; exact MEKABRICKS address is not confirmed. Serving projects across Cameroon, including Yaoundé and Douala.'}</span></div>}
             </div>
           </div>

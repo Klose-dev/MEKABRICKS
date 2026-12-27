@@ -192,6 +192,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .location-card p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
 .location-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
 .location-actions .button{font-size:10px}
+.map-scroll-hint{display:flex;align-items:flex-start;gap:8px;margin:13px 0 0;color:var(--muted);font-size:10px;line-height:1.55}
+.map-scroll-hint svg{flex:0 0 auto;margin-top:1px;color:var(--action)}
+.map-live-wrap .map-embed{pointer-events:auto;touch-action:auto}
 .geo-message{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:var(--muted);font-size:10px}
 .geo-message svg{color:var(--green)}
 .geo-message a{margin-left:4px;color:var(--action);font-weight:700;text-decoration:underline}
