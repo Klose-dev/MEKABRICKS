@@ -1,0 +1,10 @@
+:root{--ease-out:cubic-bezier(.2,.7,.2,1)}
+html{scroll-behavior:smooth}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+button,a,input,select,textarea{transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease,box-shadow 160ms ease}
+input:not([type="radio"]):focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(243,107,22,.18)}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}

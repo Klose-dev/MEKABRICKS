@@ -1,0 +1,101 @@
+import { Blocks, Check, Factory, MessageCircle, PackageCheck, ShieldCheck, Truck } from 'lucide-react'
+
+export const image = (fileName, folder) => folder
+  ? `/images/${encodeURIComponent(folder)}/${encodeURIComponent(fileName)}`
+  : `/images/${encodeURIComponent(fileName)}`
+
+export const whatsappPhoneNumber = '237658622178'
+
+const photoFiles = {
+  building: [
+    'WhatsApp Image 2026-12-26 at 23.35.45 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.46 (1).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.46 (2).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.46.jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.47 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.47.jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.48 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.48 (2).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.48 (3).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.48.jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.49 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.49 (2).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.49 (3).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.49 (4).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.49.jpeg', 'WhatsApp Image 2026-12-26 at 23.35.50.jpeg',
+    'WhatsApp Image 2026-12-26 at 23.59.15.jpeg',
+  ],
+  cement: [
+    'WhatsApp Image 2026-12-26 at 23.59.06.jpeg', 'WhatsApp Image 2026-12-26 at 23.59.07 (1).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.59.07 (2).jpeg', 'WhatsApp Image 2026-12-26 at 23.59.07 (3).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.59.07.jpeg', 'WhatsApp Image 2026-12-26 at 23.59.08 (1).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.59.08 (2).jpeg', 'WhatsApp Image 2026-12-26 at 23.59.08 (3).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.59.08.jpeg', 'WhatsApp Image 2026-12-26 at 23.59.09 (1).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.59.09 (2).jpeg', 'WhatsApp Image 2026-12-26 at 23.59.09 (3).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.59.09.jpeg',
+  ],
+  paving: [
+    'WhatsApp Image 2026-12-26 at 23.35.30 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.30 (2).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.30.jpeg', 'WhatsApp Image 2026-12-26 at 23.35.31.jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.32.jpeg', 'WhatsApp Image 2026-12-26 at 23.35.33 (1).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.33.jpeg', 'WhatsApp Image 2026-12-26 at 23.35.34 (1).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.34 (2).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.34 (3).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.34 (4).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.34.jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.35 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.35 (2).jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.35 (3).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.35.jpeg',
+  ],
+}
+
+const catalogue = [
+  { id: 'foundation', name: 'Foundation blocks', folder: null, files: [] },
+  { id: 'building', name: 'Building blocks', folder: 'Bilding Blocks', files: photoFiles.building },
+  { id: 'floor-decking', name: 'Floor decking blocks', folder: null, files: [] },
+  { id: 'paving', name: 'Paving blocks', folder: 'Paving Blocks', files: photoFiles.paving, mainImage: 'paving-blocks-main.png' },
+  { id: 'cement', name: 'Cement', folder: 'cement', files: photoFiles.cement },
+  { id: 'other-cement-materials', name: 'Other cement-based materials', folder: null, files: [] },
+]
+
+export const products = catalogue.map(({ id, name, folder, files, mainImage }) => {
+  const items = files.map((file, index) => ({
+    id: `${id}-photo-${index + 1}`,
+    image: image(file, folder),
+    size: null,
+    price: null,
+    photoNumber: index + 1,
+  }))
+  return {
+    id,
+    name,
+    detail: 'Reference photographs; product details are confirmed by request.',
+    image: mainImage ? image(mainImage, folder) : items[0]?.image || null,
+    alt: name,
+    imageFit: 'cover',
+    items,
+  }
+})
+
+export const photos = { about: image('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks') }
+
+export const heroSlides = [
+  image('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks'),
+  image('WhatsApp Image 2026-12-26 at 23.35.35.jpeg', 'Paving Blocks'),
+  image('WhatsApp Image 2026-12-26 at 23.59.08.jpeg', 'cement'),
+]
+
+// Fill these in only after the business confirms the destination.
+export const business = { address: '', hours: '' }
+
+export const benefits = [
+  { icon: ShieldCheck, title: 'Made to last', text: 'Quality materials for a stronger, more dependable build.' },
+  { icon: Factory, title: 'Made by us', text: 'Consistent concrete products from our own production.' },
+  { icon: PackageCheck, title: 'Ready when you are', text: 'Clear quotes and dependable supply for each order.' },
+  { icon: Truck, title: 'Delivered to site', text: 'Transport arranged for your project and location.' },
+]
+
+export const galleryImages = products.flatMap((product) => product.items.map((item, index) => ({
+  name: `${product.name} · Photo ${index + 1}`,
+  src: item.image,
+})))
+
+export const whatsappLink = (message) =>
+  `https://wa.me/${whatsappPhoneNumber}?text=${encodeURIComponent(message)}`
+
+export const steps = [
+  { icon: Blocks, title: 'Choose your products', text: 'Tell us what you need and how many.' },
+  { icon: MessageCircle, title: 'Get a clear quote', text: 'We will confirm pricing and availability.' },
+  { icon: Truck, title: 'Plan your delivery', text: 'Choose a delivery date that works for site.' },
+  { icon: Check, title: 'Build with confidence', text: 'Your order arrives ready for the next step.' },
+]
