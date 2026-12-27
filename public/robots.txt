@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# A production sitemap URL is added automatically when VITE_SITE_URL is set at build time.

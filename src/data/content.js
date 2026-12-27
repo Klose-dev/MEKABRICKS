@@ -1,10 +1,26 @@
 import { Blocks, Check, Factory, MessageCircle, PackageCheck, ShieldCheck, Truck } from 'lucide-react'
+import imageManifest from './imageManifest.js'
 
-export const image = (fileName, folder) => folder
-  ? `/images/${encodeURIComponent(folder)}/${encodeURIComponent(fileName)}`
-  : `/images/${encodeURIComponent(fileName)}`
+const baseUrl = (import.meta.env?.BASE_URL || '/').replace(/\/?$/, '/')
+
+export const assetUrl = (path = '') => `${baseUrl}${String(path).replace(/^\/+/, '')}`
+
+export const image = (fileName, folder) => assetUrl(folder
+  ? `images/${encodeURIComponent(folder)}/${encodeURIComponent(fileName)}`
+  : `images/${encodeURIComponent(fileName)}`)
+
+export const responsiveImage = (fileName, folder) => {
+  const entry = imageManifest[`${folder || ''}/${fileName}`]
+  if (!entry?.variants?.length) return null
+  return {
+    srcSet: entry.variants.map((variant) => `${assetUrl(variant.src)} ${variant.width}w`).join(', '),
+    width: entry.width,
+    height: entry.height,
+  }
+}
 
 export const whatsappPhoneNumber = '237658622178'
+export const phoneDisplay = '+237 658 622 178'
 
 const photoFiles = {
   building: [
@@ -60,28 +76,43 @@ export const products = catalogue.map(({ id, name, folder, files, mainImage }) =
   const items = files.map((file, index) => ({
     id: `${id}-photo-${index + 1}`,
     image: image(file, folder),
+    imageData: responsiveImage(file, folder),
     size: null,
     price: null,
     photoNumber: index + 1,
+    labelKey: id === 'floor-decking' && index === 0 ? 'dackingBlockLabel' : null,
   }))
   return {
     id,
     name,
     detail: 'Reference photographs; product details are confirmed by request.',
     image: mainImage ? image(mainImage, folder) : items[0]?.image || null,
+    imageData: mainImage ? responsiveImage(mainImage, folder) : items[0]?.imageData || null,
     alt: name,
     imageFit: 'cover',
     items,
   }
 })
 
-export const photos = { about: image('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks') }
+const aboutPhoto = responsiveImage('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks')
+export const photos = {
+  about: image('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks'),
+  aboutData: aboutPhoto,
+}
 
-export const heroSlides = [
-  image('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks'),
-  image('WhatsApp Image 2026-12-26 at 23.35.35.jpeg', 'Paving Blocks'),
-  image('WhatsApp Image 2026-12-26 at 23.59.08.jpeg', 'cement'),
+const heroFiles = [
+  ['WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks'],
+  ['WhatsApp Image 2026-12-26 at 23.35.35.jpeg', 'Paving Blocks'],
+  ['WhatsApp Image 2026-12-26 at 23.59.08.jpeg', 'cement'],
 ]
+
+export const heroSlides = heroFiles.map(([file, folder]) => image(file, folder))
+export const heroSlideData = heroFiles.map(([file, folder]) => ({
+  src: image(file, folder),
+  ...responsiveImage(file, folder),
+}))
+
+export const logo = assetUrl('mekabricks-logo.png')
 
 // Fill these in only after the business confirms the destination.
 export const business = { address: '', hours: '' }

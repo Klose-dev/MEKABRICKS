@@ -21,8 +21,42 @@ npm run dev
 - Floor decking blocks use `dacking.jpeg` as the category-card and first displayed image.
 - Foundation blocks and other concrete materials currently have no supplied reference photos. Their cards and category states show this clearly.
 - Product type, cement bag weight and requested quantity are separate fields. Product details and availability still need confirmation from MEKABRICKS.
-- The quotation list stays in React state for the current browser session and is sent to WhatsApp.
-- The calculator is a planning estimate, not an engineering specification.
+- Foundation blocks and other cement-based materials still have no supplied reference photos; the interface states this clearly.
+- Each category has bilingual overview copy, typical applications, key-detail fields and category FAQs in `src/data/productDetails.js`. These are practical planning notes, not confirmed engineering specifications, prices or stock claims.
+- Category views have deep-linkable URLs (`#products/<category-id>`) and update the document title, description, canonical, Open Graph/Twitter tags and JSON-LD at runtime (`src/lib/seo.js`). `/products/<category-id>` path parsing is also supported if the host rewrites unknown paths to `index.html`.
+- The catalogue supports category search, saved categories (stored in local storage) and a block-type comparison table.
+
+## Quotation tools and conversion tracking
+
+- The quote list and its generated reference (for example `MK-20261227-AB12`) persist in local storage under `mekabricks-quote-items-v1` and `mekabricks-quote-reference-v1`.
+- Visitors can send the list on WhatsApp, copy it, download a text copy, clear it, adjust quantities, or call the business directly. Quote messages include the reference number.
+- Conversion and interaction events are emitted through `src/lib/analytics.js` (WhatsApp clicks, quote copy/download/clear, calculator use, contact submits, category views, language/theme changes and consent choices).
+- Optional GA4 is loaded only when `VITE_GA_MEASUREMENT_ID` is configured **and** the visitor accepts analytics. Declining keeps all site features working. The consent banner and preference control are hidden when no measurement ID is configured.
+- The calculator shows a breakdown and its assumptions, and remains a planning estimate only.
+
+## Performance and technical SEO
+
+- `scripts/optimize-images.mjs` uses Sharp to generate responsive WebP variants (480 px, 800 px and 1200 px where the source allows) under `public/images/optimized/` and writes `src/data/imageManifest.js` with dimensions and variant paths.
+- Images render through `ImageWithFallback` with `srcset`, `sizes`, intrinsic `width`/`height`, lazy loading below the fold, async decoding, the responsive fallback and a final original-image fallback.
+- The hero's first WebP image is preloaded in `index.html`; remote fonts keep `display=swap` with system fallbacks; `prefers-reduced-motion` disables slideshow autoplay and animation.
+- `src/lib/seo.js` injects LocalBusiness, WebSite, FAQPage, CollectionPage and BreadcrumbList JSON-LD; `public/robots.txt` is included statically.
+- Running `npm run build` calls `scripts/generate-seo-files.mjs`. It writes `dist/sitemap.xml` and a `Sitemap:` line in `dist/robots.txt` only when `VITE_SITE_URL` is set, so no unconfirmed domain is invented. Set `VITE_SITE_URL` before the final deployment build.
+- Google Business Profile, hosting/CDN caching, uptime monitoring and Search Console submission require the business owner's accounts and confirmed domain; they are documented here as launch steps rather than fabricated settings.
+
+## Legal, privacy and accessibility
+
+- Bilingual privacy and terms dialogs are in `src/data/legalCopy.js` and open from the footer.
+- Legal copy describes local browser storage, WhatsApp handoff, optional consent-gated analytics and product/calculator limitations. Have final wording reviewed for the business's jurisdiction before launch.
+- Interactive controls keep visible focus styles, 44 px touch targets where practical, keyboard lightbox/dialog handling, skip-to-content link and reduced-motion support.
+- `npm run check` validates bilingual UI keys, product detail/FAQ/application data, legal sections, referenced images and required SEO assets.
+
+## Business data still to confirm
+
+- Exact street address and opening hours (`business = { address: '', hours: '' }` in `src/data/content.js`), plus a map pin / Google Business Profile.
+- Email address and official Facebook/Instagram/LinkedIn links.
+- Real customer testimonials and permissioned project photos (none have been invented).
+- Confirmed prices, stock levels, block face sizes, cement bag weights and delivery charges/times.
+- Production domain (`VITE_SITE_URL`) and analytics ID (`VITE_GA_MEASUREMENT_ID`).
 
 ## Gallery and location
 
