@@ -648,7 +648,7 @@ function App() {
     ...products.map((product) => ({ id: product.id, label: categoryName(product) })),
   ]
   const confirmedAddress = business.address?.trim() || ''
-  const mapSearchArea = confirmedAddress || 'Yaoundé, Cameroon'
+  const mapSearchArea = confirmedAddress || 'Cameroon'
   const mapViewCodes = { roadmap: 'm', satellite: 'k', hybrid: 'h', terrain: 'p' }
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapSearchArea)}`
   const directionsUrl = confirmedAddress && geoState.coordinates
@@ -952,13 +952,13 @@ function App() {
               {geoState.status === 'denied' && <p className="geo-message is-error">{c('locationDenied')}</p>}
             </div>
             <div className={`map-live-wrap${confirmedAddress ? '' : ' is-area-only'}`}>
-              <iframe className="map-embed" title={confirmedAddress || (language === 'fr' ? 'Carte Google Maps de Yaoundé' : 'Google Maps view of Yaoundé')} src={`https://www.google.com/maps?q=${encodeURIComponent(mapSearchArea)}&t=${mapViewCodes[mapView]}&z=${confirmedAddress ? 15 : 11}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+              <iframe className="map-embed" title={confirmedAddress || (language === 'fr' ? 'Carte Google Maps du Cameroun' : 'Google Maps view of Cameroon')} src={`https://www.google.com/maps?q=${encodeURIComponent(mapSearchArea)}&t=${mapViewCodes[mapView]}&z=${confirmedAddress ? 15 : 6}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
               <div className="map-view-switch" role="group" aria-label={language === 'fr' ? 'Type de carte' : 'Map view'}>
                 {[
                   ['roadmap', c('mapViewRoadmap')], ['satellite', c('mapViewSatellite')], ['hybrid', c('mapViewHybrid')], ['terrain', c('mapViewTerrain')],
                 ].map(([id, label]) => <button key={id} type="button" className={mapView === id ? 'is-selected' : ''} aria-pressed={mapView === id} onClick={() => setMapView(id)}>{label}</button>)}
               </div>
-              {!confirmedAddress && <div className="map-area-note"><MapPin size={16} /><span>{language === 'fr' ? 'Carte centrée sur Yaoundé ; adresse exacte de MEKABRICKS à confirmer.' : 'Map centered on Yaoundé; exact MEKABRICKS address is not confirmed.'}</span></div>}
+              {!confirmedAddress && <div className="map-area-note"><MapPin size={16} /><span>{language === 'fr' ? 'Carte centrée sur le Cameroun ; adresse exacte de MEKABRICKS à confirmer. Service à Yaoundé, Douala et environs.' : 'Map centered on Cameroon; exact MEKABRICKS address is not confirmed. Serving Yaoundé, Douala and surrounding areas.'}</span></div>}
             </div>
           </div>
         </section>
