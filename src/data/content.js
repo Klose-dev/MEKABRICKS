@@ -107,10 +107,6 @@ const heroFiles = [
 ]
 
 export const heroSlides = heroFiles.map(([file, folder]) => image(file, folder))
-export const heroSlideData = heroFiles.map(([file, folder]) => ({
-  src: image(file, folder),
-  ...responsiveImage(file, folder),
-}))
 
 export const logo = assetUrl('mekabricks-logo.png')
 

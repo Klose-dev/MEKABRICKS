@@ -31,7 +31,7 @@ import {
 import {
   assetUrl,
   business,
-  heroSlideData,
+  heroSlides,
   logo,
   phoneDisplay,
   photos,
@@ -237,7 +237,7 @@ function App() {
       heroRequest.current += 1
       return
     }
-    const existing = [...document.querySelectorAll('.hero-slide')].find((image) => image.getAttribute('src') === heroSlideData[index].src)
+    const existing = [...document.querySelectorAll('.hero-slide')].find((image) => image.currentSrc.endsWith(encodeURI(heroSlides[index].split('/').pop())))
     if (existing?.complete && existing.naturalWidth > 0) {
       heroRequest.current += 1
       activateHeroSlide(index)
@@ -248,11 +248,7 @@ function App() {
     image.decoding = 'async'
     image.onload = () => { if (request === heroRequest.current) activateHeroSlide(index) }
     image.onerror = () => { if (request === heroRequest.current) activateHeroSlide(index) }
-    if (heroSlideData[index].srcSet) {
-      image.srcset = heroSlideData[index].srcSet
-      image.sizes = '100vw'
-    }
-    image.src = heroSlideData[index].src
+    image.src = heroSlides[index]
   }
 
   const c = (key) => uiCopy[language][key] || uiCopy.en[key] || key
@@ -381,7 +377,7 @@ function App() {
 
   useEffect(() => {
     if (heroPaused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
-    const timer = window.setInterval(() => goToHeroSlide((heroSlide + 1) % heroSlideData.length), 6500)
+    const timer = window.setInterval(() => goToHeroSlide((heroSlide + 1) % heroSlides.length), 6500)
     return () => window.clearInterval(timer)
   }, [heroPaused, heroSlide])
 
@@ -718,23 +714,12 @@ function App() {
       <main id="main-content" tabIndex="-1">
         <section className="hero-section" id="home" aria-labelledby="hero-title">
           <div className="hero-media" aria-hidden="true">
-            {heroSlideData.map((slide, index) => {
+            {heroSlides.map((src, index) => {
               const isCurrent = index === heroSlide
-              const isNext = index === (heroSlide + 1) % heroSlideData.length
+              const isNext = index === (heroSlide + 1) % heroSlides.length
               const isRetiring = index === retiringHeroSlide && !isCurrent
               if (!isCurrent && !isNext && !isRetiring) return null
-              return (
-                <ImageWithFallback
-                  alt=""
-                  className={`hero-slide${isCurrent ? ' is-active' : ''}${isRetiring ? ' is-retiring' : ''}`}
-                  fetchPriority={isCurrent && heroSlide === 0 ? 'high' : 'auto'}
-                  imageData={slide}
-                  key={slide.src}
-                  loading={isCurrent ? 'eager' : 'lazy'}
-                  sizes="100vw"
-                  src={slide.src}
-                />
-              )
+              return <img key={src} className={`hero-slide${isCurrent ? ' is-active' : ''}${isRetiring ? ' is-retiring' : ''}`} src={src} alt="" loading={isCurrent ? 'eager' : 'lazy'} fetchPriority={isCurrent && heroSlide === 0 ? 'high' : 'auto'} decoding="async" />
             })}
             <div className="hero-shade" />
           </div>
@@ -749,10 +734,10 @@ function App() {
               </div>
               <div className="hero-proof"><span><Check size={15} />{c('heroProof1')}</span><span><Check size={15} />{c('heroProof2')}</span></div>
             </div>
-            <div className="hero-caption"><span>01 / 0{heroSlideData.length}</span><span>{c('imagesNote')}</span></div>
+            <div className="hero-caption"><span>01 / 0{heroSlides.length}</span><span>{c('imagesNote')}</span></div>
           </div>
           <div className="hero-controls" aria-label={language === 'fr' ? 'Contrôles du diaporama' : 'Slideshow controls'}>
-            {heroSlideData.map((slide, index) => <button key={slide.src} type="button" className={index === heroSlide ? 'slide-dot is-current' : 'slide-dot'} aria-label={`${c('slideLabel')} ${index + 1}`} aria-pressed={index === heroSlide} onClick={() => goToHeroSlide(index)} />)}
+            {heroSlides.map((slide, index) => <button key={slide} type="button" className={index === heroSlide ? 'slide-dot is-current' : 'slide-dot'} aria-label={`${c('slideLabel')} ${index + 1}`} aria-pressed={index === heroSlide} onClick={() => goToHeroSlide(index)} />)}
             <button className="slide-pause" type="button" onClick={() => setHeroPaused((paused) => !paused)} aria-label={heroPaused ? c('playSlides') : c('pauseSlides')} title={heroPaused ? c('playSlides') : c('pauseSlides')}>{heroPaused ? '▶' : 'Ⅱ'}</button>
           </div>
           <button className="hero-down" type="button" onClick={() => navigateTo('products')} aria-label={c('exploreProducts')}><ArrowDownRight size={20} /></button>

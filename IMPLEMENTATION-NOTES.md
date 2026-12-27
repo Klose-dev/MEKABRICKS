@@ -38,7 +38,7 @@ npm run dev
 
 - `scripts/optimize-images.mjs` uses Sharp to generate responsive WebP variants (480 px, 800 px and 1200 px where the source allows) under `public/images/optimized/` and writes `src/data/imageManifest.js` with dimensions and variant paths.
 - Images render through `ImageWithFallback` with `srcset`, `sizes`, intrinsic `width`/`height`, lazy loading below the fold, async decoding, the responsive fallback and a final original-image fallback.
-- The hero's first WebP image is preloaded in `index.html`; remote fonts keep `display=swap` with system fallbacks; `prefers-reduced-motion` disables slideshow autoplay and animation.
+- The hero keeps its original supplied-photo slideshow markup and images (restored after a responsive-image wrapper changed the hero layout); product and gallery images use the responsive WebP pipeline. Remote fonts keep `display=swap` with system fallbacks; `prefers-reduced-motion` disables slideshow autoplay and animation.
 - `src/lib/seo.js` injects LocalBusiness, WebSite, FAQPage, CollectionPage and BreadcrumbList JSON-LD; `public/robots.txt` is included statically.
 - Running `npm run build` calls `scripts/generate-seo-files.mjs`. It writes `dist/sitemap.xml` and a `Sitemap:` line in `dist/robots.txt` only when `VITE_SITE_URL` is set, so no unconfirmed domain is invented. Set `VITE_SITE_URL` before the final deployment build.
 - Google Business Profile, hosting/CDN caching, uptime monitoring and Search Console submission require the business owner's accounts and confirmed domain; they are documented here as launch steps rather than fabricated settings.
