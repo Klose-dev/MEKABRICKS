@@ -17,8 +17,9 @@ npm run dev
 
 ## Product references and quotations
 
-- Product photos remain in their supplied folders under `public/images/`. The Building Blocks, Paving Blocks and cement folders currently contain reference photos; the site labels them as photos to identify, not confirmed stock or product variations.
-- Foundation blocks, floor decking blocks and other concrete materials currently have no supplied reference photos. Their cards and category states show this clearly.
+- Product photos remain in their supplied folders under `public/images/`. The Building Blocks, Paving Blocks, Floor Decking Blocks and cement folders currently contain reference photos; the site labels them as photos to identify, not confirmed stock or product variations.
+- Floor decking blocks use `dacking.jpeg` as the category-card and first displayed image.
+- Foundation blocks and other concrete materials currently have no supplied reference photos. Their cards and category states show this clearly.
 - Product type, cement bag weight and requested quantity are separate fields. Product details and availability still need confirmation from MEKABRICKS.
 - The quotation list stays in React state for the current browser session and is sent to WhatsApp.
 - The calculator is a planning estimate, not an engineering specification.

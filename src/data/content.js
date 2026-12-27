@@ -18,6 +18,14 @@ const photoFiles = {
     'WhatsApp Image 2026-12-26 at 23.35.49.jpeg', 'WhatsApp Image 2026-12-26 at 23.35.50.jpeg',
     'WhatsApp Image 2026-12-26 at 23.59.15.jpeg',
   ],
+  decking: [
+    'dacking.jpeg',
+    'WhatsApp Image 2026-12-27 at 00.24.38.jpeg', 'WhatsApp Image 2026-12-27 at 00.24.39.jpeg',
+    'WhatsApp Image 2026-12-27 at 00.24.40.jpeg', 'WhatsApp Image 2026-12-27 at 00.24.41.jpeg',
+    'WhatsApp Image 2026-12-27 at 00.24.41 (1).jpeg', 'WhatsApp Image 2026-12-27 at 00.24.41 (2).jpeg',
+    'WhatsApp Image 2026-12-27 at 00.24.41 (3).jpeg', 'WhatsApp Image 2026-12-27 at 00.24.42.jpeg',
+    'WhatsApp Image 2026-12-27 at 00.24.42 (1).jpeg',
+  ],
   cement: [
     'WhatsApp Image 2026-12-26 at 23.59.06.jpeg', 'WhatsApp Image 2026-12-26 at 23.59.07 (1).jpeg',
     'WhatsApp Image 2026-12-26 at 23.59.07 (2).jpeg', 'WhatsApp Image 2026-12-26 at 23.59.07 (3).jpeg',
@@ -42,7 +50,7 @@ const photoFiles = {
 const catalogue = [
   { id: 'foundation', name: 'Foundation blocks', folder: null, files: [] },
   { id: 'building', name: 'Building blocks', folder: 'Bilding Blocks', files: photoFiles.building },
-  { id: 'floor-decking', name: 'Floor decking blocks', folder: null, files: [] },
+  { id: 'floor-decking', name: 'Floor decking blocks', folder: 'Floor decking blocks', files: photoFiles.decking, mainImage: 'dacking.jpeg' },
   { id: 'paving', name: 'Paving blocks', folder: 'Paving Blocks', files: photoFiles.paving, mainImage: 'paving-blocks-main.png' },
   { id: 'cement', name: 'Cement', folder: 'cement', files: photoFiles.cement },
   { id: 'other-cement-materials', name: 'Other cement-based materials', folder: null, files: [] },
