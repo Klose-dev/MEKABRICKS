@@ -55,7 +55,7 @@ export const applySeo = ({ language, categoryId = null }) => {
     : fallback.description
   const baseUrl = `${window.location.origin}${window.location.pathname}${window.location.search}`
   const canonicalUrl = category ? `${baseUrl}#products/${category.id}` : baseUrl
-  const socialImage = absolute(heroSlides[0] || logo)
+  const socialImage = absolute(heroSlides[0]?.src || logo)
 
   document.title = title
   setMeta('meta[name="description"]', description)

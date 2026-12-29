@@ -40,7 +40,11 @@ npm run dev
 
 - `scripts/optimize-images.mjs` uses Sharp to generate responsive WebP variants (480 px, 800 px and 1200 px where the source allows) under `public/images/optimized/` and writes `src/data/imageManifest.js` with dimensions and variant paths.
 - Images render through `ImageWithFallback` with `srcset`, `sizes`, intrinsic `width`/`height`, lazy loading below the fold, async decoding, the responsive fallback and a final original-image fallback.
-- The hero keeps its original supplied-photo slideshow markup and images (restored after a responsive-image wrapper changed the hero layout); product and gallery images use the responsive WebP pipeline. Remote fonts keep `display=swap` with system fallbacks; `prefers-reduced-motion` disables slideshow autoplay and animation.
+- The hero keeps its absolute `<img>` slideshow markup, now with responsive WebP `srcset`/`sizes`. The first slide is preloaded from `index.html`; the other slides are prefetched after page load so they do not compete with the first paint.
+- The supplied 656 KB logo is resized to a 12 KB WebP (`public/mekabricks-logo.webp`) for the header/footer and preloaded; the original PNG remains available for social-preview metadata.
+- Remote fonts load non-blocking (`media="print"` swapped to `all` on load) with `display=swap`, `preconnect` hints and system fallbacks, so a slow font host cannot delay first paint. `prefers-reduced-motion` disables slideshow autoplay and animation.
+- Scroll reveals use `IntersectionObserver` and the Web Animations API with only `transform` and `opacity` (no blur filters, scrubbed section animations or runtime GSAP bundle). `gsap` stays installed in `package.json` for any future approved motion work but is not loaded by the page.
+- The top scroll-progress bar updates through a `requestAnimationFrame`-throttled ref and `transform: scaleX()`, so scrolling does not trigger React re-renders or layout/paint animation.
 - `src/lib/seo.js` injects LocalBusiness, WebSite, FAQPage, CollectionPage and BreadcrumbList JSON-LD; `public/robots.txt` is included statically.
 - Running `npm run build` calls `scripts/generate-seo-files.mjs`. It writes `dist/sitemap.xml` and a `Sitemap:` line in `dist/robots.txt` only when `VITE_SITE_URL` is set, so no unconfirmed domain is invented. Set `VITE_SITE_URL` before the final deployment build.
 - Google Business Profile, hosting/CDN caching, uptime monitoring and Search Console submission require the business owner's accounts and confirmed domain; they are documented here as launch steps rather than fabricated settings.
@@ -77,5 +81,5 @@ npm run dev
 ## Contact and assets
 
 - Contact form submissions open a prepared WhatsApp message; no backend stores them.
-- The official logo asset is used as supplied.
-- Barlow Condensed and Inter load from Google Fonts with local system fallbacks. Reduced-motion preferences disable slideshow autoplay and decorative animation.
+- The official logo is served as a resized WebP for the site UI; the supplied PNG stays in `public/` for social-preview metadata.
+- Barlow Condensed and Inter load non-blocking from Google Fonts with local system fallbacks. Reduced-motion preferences disable slideshow autoplay and decorative animation.

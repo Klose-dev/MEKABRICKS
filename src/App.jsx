@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowDownRight,
   ArrowLeft,
@@ -47,7 +48,6 @@ import { productDetail } from './data/productDetails.js'
 import uiCopy from './data/uiCopy.js'
 import ImageWithFallback from './components/ui/ImageWithFallback.jsx'
 import DitherTransition from './components/ui/DitherTransition.jsx'
-const VideoSection = lazy(() => import('./components/VideoSection.jsx'))
 import './index.css'
 import { withTransition } from './lib/transition.js'
 import { useReveal } from './hooks/useReveal.js'
@@ -74,7 +74,6 @@ const navigation = [
   ['about', 'navAbout'],
   ['products', 'navProducts'],
   ['gallery', 'navGallery'],
-  ['videos', 'navVideos'],
   ['calculator', 'navCalculator'],
   ['feedback', 'navFeedback'],
   ['contact', 'navContact'],
@@ -84,6 +83,7 @@ const sectionIds = new Set(navigation.map(([id]) => id))
 const FAQ_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8]
 const COMPARE_IDS = ['foundation', 'building', 'floor-decking', 'paving']
 const SAVED_CATEGORIES_KEY = 'mekabricks-saved-categories-v1'
+const HERO_IMAGE_SIZES = '(max-width: 720px) 100vw, 70vw'
 const basePath = (import.meta.env?.BASE_URL || '/').replace(/\/?$/, '/')
 
 const categoryKeys = {
@@ -159,7 +159,9 @@ function parseLocationRoute() {
 
 function App() {
   useReveal()
+  const reduceMotion = useReducedMotion()
   const [initialRoute] = useState(parseLocationRoute)
+  const [booting] = useState(false)
   const [language, setLanguage] = useState(() => {
     try {
       return localStorage.getItem('mekabricks-language') === 'fr' ? 'fr' : 'en'
@@ -209,11 +211,11 @@ function App() {
   const [feedbackMessage, setFeedbackMessage] = useState('')
   const [feedbackStatus, setFeedbackStatus] = useState('')
   const [footerVisible, setFooterVisible] = useState(false)
-  const [scrollProgress, setScrollProgress] = useState(0)
   const [contactStatus, setContactStatus] = useState('')
   const [contactSent, setContactSent] = useState(false)
   const [feedbackSent, setFeedbackSent] = useState(false)
   const menuButtonRef = useRef(null)
+  const scrollProgressRef = useRef(null)
   const footerRef = useRef(null)
   const categoryHeadingRef = useRef(null)
   const lightboxRef = useRef(null)
@@ -234,14 +236,23 @@ function App() {
   }, [quoteStatus])
 
   useEffect(() => {
-    const onScroll = () => {
+    const bar = scrollProgressRef.current
+    if (!bar) return undefined
+    let frame = 0
+    const update = () => {
+      frame = 0
       const max = document.documentElement.scrollHeight - window.innerHeight
-      setScrollProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0)
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      bar.style.transform = `scaleX(${progress.toFixed(4)})`
     }
-    onScroll()
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
+      if (frame) window.cancelAnimationFrame(frame)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
@@ -266,18 +277,23 @@ function App() {
       heroRequest.current += 1
       return
     }
-    const existing = [...document.querySelectorAll('.hero-slide')].find((image) => image.currentSrc.endsWith(encodeURI(heroSlides[index].split('/').pop())))
+    const existing = document.querySelector(`.hero-slide[data-slide-index="${index}"]`)
     if (existing?.complete && existing.naturalWidth > 0) {
       heroRequest.current += 1
       activateHeroSlide(index)
       return
     }
+    const slide = heroSlides[index]
     const request = ++heroRequest.current
     const image = new window.Image()
     image.decoding = 'async'
     image.onload = () => { if (request === heroRequest.current) activateHeroSlide(index) }
     image.onerror = () => { if (request === heroRequest.current) activateHeroSlide(index) }
-    image.src = heroSlides[index]
+    if (slide.srcSet) {
+      image.sizes = HERO_IMAGE_SIZES
+      image.srcset = slide.srcSet
+    }
+    image.src = slide.src
   }
 
   const c = (key) => uiCopy[language][key] || uiCopy.en[key] || key
@@ -411,6 +427,38 @@ function App() {
   }, [heroPaused, heroSlide])
 
   useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    let idleId = 0
+    let timerId = 0
+    let cancelled = false
+    const preloadRemainingSlides = () => {
+      if (cancelled) return
+      heroSlides.slice(1).forEach((slide) => {
+        const image = new window.Image()
+        image.decoding = 'async'
+        if (slide.srcSet) {
+          image.sizes = HERO_IMAGE_SIZES
+          image.srcset = slide.srcSet
+        }
+        image.src = slide.src
+      })
+    }
+    const schedule = () => {
+      if (cancelled) return
+      if ('requestIdleCallback' in window) idleId = window.requestIdleCallback(preloadRemainingSlides, { timeout: 2500 })
+      else timerId = window.setTimeout(preloadRemainingSlides, 1200)
+    }
+    if (document.readyState === 'complete') schedule()
+    else window.addEventListener('load', schedule, { once: true })
+    return () => {
+      cancelled = true
+      window.removeEventListener('load', schedule)
+      if (idleId && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId)
+      if (timerId) window.clearTimeout(timerId)
+    }
+  }, [])
+
+  useEffect(() => {
     if (lightboxIndex === null) return undefined
     lightboxRef.current?.focus()
     const onKeyDown = (event) => {
@@ -468,6 +516,7 @@ function App() {
     src: item.image,
     imageData: item.imageData,
     categoryId: product.id,
+    itemIndex: index,
     category: categoryName(product),
     caption: `${categoryName(product)} · ${item.labelKey ? c(item.labelKey) : `${c('referencePhoto')} ${index + 1}`}`,
   }))), [language])
@@ -714,9 +763,11 @@ function App() {
   const feedbackProgress = [feedbackRating > 0, feedbackName.trim(), feedbackMessage.trim()].filter(Boolean).length
   const feedbackProgressPct = Math.round((feedbackProgress / 3) * 100)
 
+  if (booting) return <PageSkeleton />
+
   return (
     <div className={`app-shell font-body text-ink antialiased${menuOpen ? ' mobile-menu-open' : ''}${footerVisible ? ' footer-is-visible' : ''}`} data-theme={theme}>
-      <div className="scroll-progress" aria-hidden="true"><span style={{ width: `${scrollProgress}%` }} /></div>
+      <div className="scroll-progress" aria-hidden="true"><span ref={scrollProgressRef} /></div>
       <a
         className="skip-link"
         href="#main-content"
@@ -748,16 +799,16 @@ function App() {
             {navigation.map(([id, key]) => <SectionLink key={id} id={id} label={c(key)} active={activeSection === id} onNavigate={navigateTo} />)}
           </nav>
           <div className="header-actions flex flex-none items-center gap-2">
-            <a className="quote-nav" aria-label={`${c('quoteList')} (${quoteCount})`} href={`${basePath}#quote-list`} onClick={(event) => { event.preventDefault(); navigateTo('quote-list') }}>
+            <a className="quote-nav toggle-style-badge" aria-label={`${c('quoteList')} (${quoteCount})`} href={`${basePath}#quote-list`} onClick={(event) => { event.preventDefault(); navigateTo('quote-list') }}>
               <ShoppingBasket size={17} aria-hidden="true" />
               {basket.length > 0 && <b>{quoteCount}</b>}
             </a>
             <LanguageSwitch language={language} setLanguage={changeLanguage} c={c} />
-            <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={c('chooseTheme')} title={c('chooseTheme')}>
+            <button className="theme-toggle toggle-style-icon" type="button" onClick={toggleTheme} aria-label={c('chooseTheme')} title={c('chooseTheme')}>
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <button ref={menuButtonRef} className={`menu-toggle${menuOpen ? ' is-open' : ''}`} type="button" aria-label={menuOpen ? c('closeMenu') : c('openMenu')} aria-controls="mobile-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-              {menuOpen ? <X size={21} /> : <Menu size={21} />}
+            <button ref={menuButtonRef} className={`menu-toggle toggle-style-menu${menuOpen ? ' is-open' : ''}`} type="button" aria-label={menuOpen ? c('closeMenu') : c('openMenu')} aria-controls="mobile-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+              <span className="menu-toggle-bars" aria-hidden="true"><span /><span /></span>
             </button>
           </div>
         </div>
@@ -769,32 +820,34 @@ function App() {
       </header>
 
       <main id="main-content" tabIndex="-1">
-        <section className="hero-section relative flex min-h-[620px] items-center overflow-hidden bg-[#202427] text-white lg:min-h-[640px]" id="home" aria-labelledby="hero-title">
+        <section className="hero-section" id="home" aria-labelledby="hero-title">
           <div className="hero-media" aria-hidden="true">
-            {heroSlides.map((src, index) => {
+            {heroSlides.map((slide, index) => {
               const isCurrent = index === heroSlide
-              const isNext = index === (heroSlide + 1) % heroSlides.length
               const isRetiring = index === retiringHeroSlide && !isCurrent
-              if (!isCurrent && !isNext && !isRetiring) return null
-              return <img key={src} className={`hero-slide${isCurrent ? ' is-active' : ''}${isRetiring ? ' is-retiring' : ''}`} src={src} alt="" loading={isCurrent ? 'eager' : 'lazy'} fetchPriority={isCurrent && heroSlide === 0 ? 'high' : 'auto'} decoding="async" />
+              if (!isCurrent && !isRetiring) return null
+              return <img key={slide.src} data-slide-index={index} className={`hero-slide${isCurrent ? ' is-active' : ''}${isRetiring ? ' is-retiring' : ''}`} src={slide.src} srcSet={slide.srcSet} sizes={slide.srcSet ? HERO_IMAGE_SIZES : undefined} alt="" loading="eager" fetchPriority={isCurrent && heroSlide === 0 ? 'high' : 'auto'} decoding="async" />
             })}
             <div className="hero-shade" />
           </div>
-          <div className="site-wrap hero-layout relative flex min-h-[620px] items-center lg:min-h-[640px]">
-            <div className="hero-copy relative z-[1] w-full pb-28 pt-20 lg:w-[min(620px,56%)] lg:pb-[78px] lg:pt-16">
+          <div className="site-wrap hero-layout">
+            <div className="hero-copy">
               <p className="hero-eyebrow"><span />{c('heroEyebrow')}</p>
-              <h1 id="hero-title" className="m-0 font-display text-[clamp(52px,7vw,90px)] font-bold leading-[.9] tracking-[-.015em] text-white">{c('heroLine1')}<br /><em>{c('heroLine2')}</em></h1>
-              <p className="hero-lead mb-6 mt-6 min-h-[3.4em] max-w-[510px] text-[15px] leading-[1.72] text-[#d5d8d9]"><TypedText text={c('heroBody')} /></p>
-              <div className="hero-actions flex flex-wrap gap-2.5">
+              <h1 id="hero-title" className="hero-title">
+                <span className="hero-title-line">{c('heroLine1')}</span>
+                <em className="hero-title-accent">{c('heroLine2')}</em>
+              </h1>
+              <p className="hero-lead"><TypedText text={c('heroBody')} /></p>
+              <div className="hero-actions">
                 <button className="button button-primary" type="button" onClick={() => navigateTo('products')}>{c('exploreProducts')} <ArrowRight size={17} /></button>
                 <a className="button button-whatsapp" href={whatsappLink(language === 'fr' ? 'Bonjour MEKABRICKS, je souhaite demander un devis.' : 'Hello MEKABRICKS, I would like to request a quote.')} onClick={() => trackEvent('whatsapp_click', { source: 'hero' })} target="_blank" rel="noreferrer"><WhatsAppIcon size={17} />{c('whatsappQuote')}</a>
               </div>
-              <div className="hero-proof mt-8 flex flex-wrap gap-5 text-[10px] text-[#dfe2e2]"><span><Check size={15} />{c('heroProof1')}</span><span><Check size={15} />{c('heroProof2')}</span></div>
+              <div className="hero-proof"><span><Check size={15} />{c('heroProof1')}</span><span><Check size={15} />{c('heroProof2')}</span></div>
             </div>
             <div className="hero-caption"><span>01 / 0{heroSlides.length}</span><span>{c('imagesNote')}</span></div>
           </div>
           <div className="hero-controls" aria-label={language === 'fr' ? 'Contrôles du diaporama' : 'Slideshow controls'}>
-            {heroSlides.map((slide, index) => <button key={slide} type="button" className={index === heroSlide ? 'slide-dot is-current' : 'slide-dot'} aria-label={`${c('slideLabel')} ${index + 1}`} aria-pressed={index === heroSlide} onClick={() => goToHeroSlide(index)} />)}
+            {heroSlides.map((slide, index) => <button key={slide.src} type="button" className={index === heroSlide ? 'slide-dot is-current' : 'slide-dot'} aria-label={`${c('slideLabel')} ${index + 1}`} aria-pressed={index === heroSlide} onClick={() => goToHeroSlide(index)} />)}
             <button className="slide-pause" type="button" onClick={() => setHeroPaused((paused) => !paused)} aria-label={heroPaused ? c('playSlides') : c('pauseSlides')} title={heroPaused ? c('playSlides') : c('pauseSlides')}>{heroPaused ? '▶' : 'Ⅱ'}</button>
           </div>
           <button className="hero-down" type="button" onClick={() => navigateTo('products')} aria-label={c('exploreProducts')}><ArrowDownRight size={20} /></button>
@@ -803,21 +856,21 @@ function App() {
 
         <section className="intro-section bg-surface py-11 sm:py-14 lg:py-[66px] lg:pb-[62px]" aria-labelledby="intro-title">
           <div className="site-wrap intro-grid grid grid-cols-1 items-end gap-4 md:grid-cols-2 md:gap-16">
-            <div><p className="eyebrow">{c('introKicker')}</p><h2 id="intro-title" className="max-w-[680px] font-display text-[clamp(38px,4.2vw,54px)] font-semibold leading-[.98] tracking-[-.01em] text-ink">{c('introTitle')}</h2></div>
-            <div><p>{c('introBody')}</p><button className="text-action" type="button" onClick={() => navigateTo('about')}>{c('aboutLink')} <ArrowRight size={16} /></button></div>
+            <Reveal from="left"><p className="eyebrow">{c('introKicker')}</p><h2 id="intro-title" className="max-w-[680px] font-display text-[clamp(38px,4.2vw,54px)] font-semibold leading-[.98] tracking-[-.01em] text-ink">{c('introTitle')}</h2></Reveal>
+            <Reveal from="right" delay={0.08}><p>{c('introBody')}</p><button className="text-action" type="button" onClick={() => navigateTo('about')}>{c('aboutLink')} <ArrowRight size={16} /></button></Reveal>
           </div>
         </section>
 
         <section className="about-section bg-surface py-14 lg:py-[82px]" id="about" aria-labelledby="about-title">
           <div className="site-wrap about-layout grid grid-cols-1 items-center gap-6 md:grid-cols-2 md:gap-14">
-            <div className="about-photo"><ImageWithFallback src={photos.about} imageData={photos.aboutData} sizes="(max-width: 720px) 92vw, 46vw" alt={language === 'fr' ? 'Blocs de béton MEKABRICKS' : 'MEKABRICKS concrete building blocks'} /><span>{c('imagesNote')}</span></div>
-            <div className="about-copy min-w-0"><p className="eyebrow">{c('aboutKicker')}</p><h2 id="about-title" className="font-display text-[clamp(40px,4.5vw,56px)] font-semibold leading-[.98] tracking-[-.01em] text-ink">{c('aboutTitle')}</h2><p>{c('aboutBody')}</p>
+            <Reveal from="left" className="about-photo"><ImageWithFallback src={photos.about} imageData={photos.aboutData} sizes="(max-width: 720px) 92vw, 46vw" alt={language === 'fr' ? 'Blocs de béton MEKABRICKS' : 'MEKABRICKS concrete building blocks'} /><span>{c('imagesNote')}</span></Reveal>
+            <Reveal from="right" delay={0.08} className="about-copy min-w-0"><p className="eyebrow">{c('aboutKicker')}</p><h2 id="about-title" className="font-display text-[clamp(40px,4.5vw,56px)] font-semibold leading-[.98] tracking-[-.01em] text-ink">{c('aboutTitle')}</h2><p>{c('aboutBody')}</p>
               <div className="process-list grid gap-3">
                 <ProcessStep icon={<Blocks size={19} />} title={c('stepChoose')} detail={c('stepChooseBody')} />
                 <ProcessStep icon={<ShieldCheck size={19} />} title={c('stepQuote')} detail={c('stepQuoteBody')} />
                 <ProcessStep icon={<Truck size={19} />} title={c('stepDelivery')} detail={c('stepDeliveryBody')} />
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
         <DitherTransition flip />
@@ -955,27 +1008,39 @@ function App() {
             <div className="gallery-filters mb-5 flex gap-2 overflow-x-auto pb-2" role="group" aria-label={language === 'fr' ? 'Filtrer les images' : 'Filter images'}>
               {galleryFilters.map((filter) => <button key={filter.id} type="button" className={galleryFilter === filter.id ? 'filter-chip is-selected' : 'filter-chip'} aria-pressed={galleryFilter === filter.id} onClick={() => { setGalleryFilter(filter.id); setLightboxIndex(null) }}>{filter.label}</button>)}
             </div>
-            {visibleGallery.length ? <div className="gallery-grid grid auto-rows-[105px] grid-cols-2 gap-2 md:auto-rows-[118px] md:grid-cols-4 md:gap-2.5">
-              {visibleGallery.map((image, index) => <button className={`gallery-tile gallery-shape-${index % 4}`} key={image.id} type="button" onClick={(event) => openLightbox(index, event.currentTarget)} aria-label={`${c('openImage')}: ${image.caption}`}>
-                <ImageWithFallback src={image.src} imageData={image.imageData} sizes="(max-width: 720px) 46vw, 300px" alt={`${image.category} · ${c('imagesNote')}`} />
-                <span className="gallery-caption">{image.caption}</span>
-              </button>)}
+            {visibleGallery.length ? <div className="gallery-grid grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 md:gap-3">
+              {visibleGallery.map((image, index) => {
+                const product = products.find((entry) => entry.id === image.categoryId)
+                const variant = product?.items?.[image.itemIndex] || null
+                return <button
+                  className="gallery-tile group relative aspect-square min-w-0 overflow-hidden rounded-[10px] border-0 bg-surface-3 p-0 text-left"
+                  key={image.id}
+                  type="button"
+                  onClick={() => {
+                    if (product) {
+                      addToQuote(product, variant, 1)
+                      openCategory(product.id)
+                    }
+                  }}
+                  aria-label={`${c('addOption')}: ${image.caption}`}
+                >
+                  <ImageWithFallback src={image.src} imageData={image.imageData} sizes="(max-width: 640px) 46vw, (max-width: 900px) 30vw, 260px" alt={`${image.category} · ${c('imagesNote')}`} />
+                  <span className="gallery-caption">
+                    <strong>{image.category}</strong>
+                    <span className="gallery-caption-action">{c('addOption')}</span>
+                  </span>
+                </button>
+              })}
             </div> : <div className="empty-state"><ImageOff size={22} /><p>{c('noReferencePhotos')}</p></div>}
           </div>
         </section>
 
-        <DeferredMount rootMargin="500px 0px" placeholder={<SectionSkeleton label={c('videosTitle')} />}>
-          <Suspense fallback={<SectionSkeleton label={c('videosTitle')} />}>
-            <VideoSection c={c} />
-          </Suspense>
-        </DeferredMount>
-        <DitherTransition />
 
         <section className="calculator-section bg-paper py-14 lg:py-[86px] lg:pb-[91px]" id="calculator" aria-labelledby="calculator-title">
           <div className="site-wrap">
             <SectionHeading kicker={c('calculatorKicker')} title={c('calculatorTitle')} description={c('calculatorBody')} headingId="calculator-title" />
             <div className="calculator-layout grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[minmax(0,1.12fr)_minmax(300px,.88fr)] lg:gap-[18px]">
-              <form className="calculator-form rounded-[10px] border border-line bg-surface p-4 sm:p-6 lg:p-[27px]" onSubmit={(event) => { event.preventDefault(); if (!estimateInvalid) sendEstimate() }}>
+              <Reveal from="left"><form className="calculator-form rounded-[10px] border border-line bg-surface p-4 sm:p-6 lg:p-[27px]" onSubmit={(event) => { event.preventDefault(); if (!estimateInvalid) sendEstimate() }}>
                 <div className="calc-form-heading"><Ruler size={19} /><h3>{language === 'fr' ? 'Dimensions du mur' : 'Wall measurements'}</h3></div>
                 <div className="calc-fields grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                   <NumberField label={c('wallLength')} value={wallLength} setValue={setWallLength} unit="m" min="0.1" step="0.1" />
@@ -996,8 +1061,8 @@ function App() {
                   <div><span>{language === 'fr' ? 'Marge perte' : 'Waste allowance'}</span><b>{wasteBlocks}</b></div>
                 </div>
                 <p className={estimateInvalid ? 'form-help is-error' : 'form-help'}><CircleHelp size={16} />{estimateInvalid ? c('invalidMeasurements') : (language === 'fr' ? `Formule : ((longueur + joint) × (hauteur + joint)) = surface par bloc. Blocs = surface nette / surface par bloc, plus marge de perte. Confirmez avec l'équipe MEKABRICKS.` : `Formula: ((block length + joint) × (block height + joint)) = area per block. Blocks = net area / area per block, plus waste allowance. Confirm with the MEKABRICKS team.`)}</p>
-              </form>
-              <div className="estimate-panel flex min-h-[300px] flex-col items-start rounded-[10px] bg-dark p-5 text-white sm:p-6 lg:min-h-0 lg:p-[29px]" aria-live="polite">
+              </form></Reveal>
+              <Reveal from="right" delay={0.08}><div className="estimate-panel flex min-h-[300px] flex-col items-start rounded-[10px] bg-dark p-5 text-white sm:p-6 lg:min-h-0 lg:p-[29px]" aria-live="polite">
                 <p className="eyebrow">{c('estimateLabel')}</p>
                 <div className="estimate-number" aria-live="polite" aria-atomic="true"><span aria-hidden="true">{rollingEstimate.toLocaleString(language === 'fr' ? 'fr-FR' : 'en-US')}</span><span className="sr-only">{estimatedBlocks.toLocaleString(language === 'fr' ? 'fr-FR' : 'en-US')}</span></div>
                 <strong>{c('blocks')}</strong>
@@ -1005,7 +1070,7 @@ function App() {
                 <div className="estimate-row"><span>{c('netArea')}</span><b>{Math.max(0, netArea).toFixed(2)} {c('squareMetres')}</b></div>
                 <div className="estimate-row"><span>{c('waste')}</span><b>{waste}%</b></div>
                 <button className="button button-whatsapp" type="button" disabled={estimateInvalid} onClick={sendEstimate}><WhatsAppIcon size={17} />{c('requestEstimate')}</button>
-              </div>
+              </div></Reveal>
             </div>
           </div>
         </section>
@@ -1018,7 +1083,7 @@ function App() {
 
         <section className="feedback-section bg-paper py-14 sm:py-16 lg:py-20" id="feedback" aria-labelledby="feedback-title">
           <div className="site-wrap feedback-layout grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,.9fr)_minmax(340px,1.1fr)] lg:gap-14">
-            <div className="feedback-intro">
+            <Reveal from="left" className="feedback-intro">
               <p className="eyebrow">{c('feedbackKicker')}</p>
               <h2 id="feedback-title" className="font-display text-4xl font-semibold leading-[.96] tracking-[.01em] text-ink sm:text-5xl">{c('feedbackTitle')}</h2>
               <p className="mt-3.5 max-w-[470px] text-[13px] leading-[1.75] text-muted">{c('feedbackBody')}</p>
@@ -1026,8 +1091,8 @@ function App() {
                 <span className="feedback-score-number font-display text-4xl font-bold leading-none text-ink">5.0</span>
                 <div className="feedback-score-stars flex gap-1 text-[#f59a1a]">{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={18} fill="currentColor" />)}</div>
               </div>
-            </div>
-            <form className="feedback-form grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-soft sm:p-6" onSubmit={sendFeedback}>
+            </Reveal>
+            <Reveal from="right" delay={0.08}><form className="feedback-form grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-soft sm:p-6" onSubmit={sendFeedback}>
               <div className="form-progress grid gap-2 rounded-lg border border-line bg-paper px-3.5 py-3" aria-label={language === 'fr' ? 'Progression du formulaire' : 'Form progress'}>
                 <div className="form-progress-head flex items-center justify-between gap-2.5 text-[10px] font-bold uppercase tracking-[.03em] text-muted"><span>{language === 'fr' ? 'Progression' : 'Progress'}</span><strong className="text-[11px] text-ink">{feedbackProgressPct}%</strong></div>
                 <div className="form-progress-track h-[7px] overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={feedbackProgressPct}><span style={{ width: `${feedbackProgressPct}%` }} /></div>
@@ -1061,14 +1126,14 @@ function App() {
               <label className="form-field flex min-w-0 flex-col gap-[7px] text-[11px] font-semibold text-ink"><span>{c('feedbackMessageLabel')}</span><textarea className="min-h-28 w-full resize-y rounded-md border border-line bg-paper px-3 py-3 text-xs text-ink outline-none transition focus:border-action focus:ring-2 focus:ring-action/20" required rows="4" value={feedbackMessage} onChange={(event) => { setFeedbackMessage(event.target.value); setFeedbackStatus('') }} placeholder={c('feedbackMessagePlaceholder')} /><small className="field-hint">{feedbackMessage.trim() ? `${feedbackMessage.trim().length} ${language === 'fr' ? 'caractères' : 'characters'}` : (language === 'fr' ? 'Écrivez votre avis.' : 'Write your feedback.')}</small></label>
               {feedbackStatus && <p className={`feedback-status col-auto text-[11px] leading-normal ${feedbackSent ? 'is-success font-semibold text-green' : 'text-action dark:text-[#ff9a5b]'}`} role="status" aria-live="polite">{feedbackStatus}</p>}
               <button className={`button button-primary justify-self-start${feedbackSent ? ' is-success' : ''}`} type="submit">{feedbackSent ? <Check size={18} /> : <WhatsAppIcon size={18} />}{feedbackSent ? (language === 'fr' ? 'Envoyé' : 'Sent') : c('feedbackSend')}</button>
-            </form>
+            </form></Reveal>
           </div>
         </section>
         <DitherTransition />
 
         <section className="contact-section bg-surface-2 py-14 lg:py-[81px] lg:pb-[87px]" id="contact" aria-labelledby="contact-title">
           <div className="site-wrap contact-layout grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,.9fr)_minmax(360px,1.1fr)] lg:gap-[60px]">
-            <div className="contact-intro min-w-0">
+            <Reveal from="left" className="contact-intro min-w-0">
               <p className="eyebrow">{c('contactKicker')}</p>
               <h2 id="contact-title">{c('contactTitle')}</h2>
               <p>{c('contactBody')}</p>
@@ -1082,8 +1147,8 @@ function App() {
                 <a className="email-link" href={`mailto:${business.email}`}><Mail size={18} />{business.email}</a>
               </div>
               <p className="service-area"><MapPin size={16} />{c('serviceArea')}</p>
-            </div>
-            <form className="contact-form grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-soft sm:p-6" onSubmit={(event) => { setContactSent(true); setContactStatus(language === 'fr' ? 'Message prêt dans WhatsApp.' : 'Message ready in WhatsApp.'); sendContact(event); window.setTimeout(() => setContactSent(false), 2200) }}>
+            </Reveal>
+            <Reveal from="right" delay={0.08}><form className="contact-form grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-soft sm:p-6" onSubmit={(event) => { setContactSent(true); setContactStatus(language === 'fr' ? 'Message prêt dans WhatsApp.' : 'Message ready in WhatsApp.'); sendContact(event); window.setTimeout(() => setContactSent(false), 2200) }}>
               <div className="form-progress" aria-label={language === 'fr' ? 'Progression du formulaire' : 'Form progress'}>
                 <div className="form-progress-head"><span>{language === 'fr' ? 'Progression' : 'Progress'}</span><strong>{contactProgressPct}%</strong></div>
                 <div className="form-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={contactProgressPct}><span style={{ width: `${contactProgressPct}%` }} /></div>
@@ -1093,23 +1158,23 @@ function App() {
               <label className="form-field"><span>{c('enquiry')}</span><textarea required rows="4" value={enquiry} onChange={(event) => { setEnquiry(event.target.value); setContactStatus('') }} placeholder={c('enquiryPlaceholder')} /><small className="field-hint">{enquiry.trim() ? `${enquiry.trim().length} ${language === 'fr' ? 'caractères' : 'characters'}` : (language === 'fr' ? 'Décrivez votre besoin.' : 'Describe what you need.')}</small></label>
               {contactStatus && <p className="form-status is-success" role="status" aria-live="polite">{contactStatus}</p>}
               <DeliveryButton className={`button-primary${contactSent ? ' is-success' : ''}`} type="submit">{contactSent ? <Check size={18} /> : <WhatsAppIcon size={18} />}{contactSent ? (language === 'fr' ? 'Envoyé' : 'Sent') : c('continueWhatsApp')}</DeliveryButton>
-            </form>
+            </form></Reveal>
           </div>
         </section>
       </main>
 
       <section className="footer-quote-band border-t-[3px] border-orange bg-[#252b2e] py-6 text-[#f4f5f3] sm:py-[30px]" aria-labelledby="footer-quote-title">
         <div className="site-wrap footer-quote-inner grid grid-cols-1 gap-[18px] md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-[30px]">
-          <div><p className="footer-quote-kicker">{c('requestQuote')}</p><h2 id="footer-quote-title">{c('footerQuoteTitle')}</h2><p>{c('footerQuoteBody')}</p></div>
-          <div className="footer-quote-actions"><a className="footer-cta-primary" href={whatsappLink(c('footerQuoteMessage'))} onClick={() => trackEvent('whatsapp_click', { source: 'footer_band' })} target="_blank" rel="noreferrer"><WhatsAppIcon size={18} />{c('footerQuoteButton')}</a><a className="footer-cta-secondary" href={'tel:+' + whatsappPhoneNumber}><Phone size={18} />{c('footerCallButton')}</a></div>
+          <Reveal from="left"><p className="footer-quote-kicker">{c('requestQuote')}</p><h2 id="footer-quote-title">{c('footerQuoteTitle')}</h2><p>{c('footerQuoteBody')}</p></Reveal>
+          <Reveal from="right" delay={0.08} className="footer-quote-actions"><a className="footer-cta-primary" href={whatsappLink(c('footerQuoteMessage'))} onClick={() => trackEvent('whatsapp_click', { source: 'footer_band' })} target="_blank" rel="noreferrer"><WhatsAppIcon size={18} />{c('footerQuoteButton')}</a><a className="footer-cta-secondary" href={'tel:+' + whatsappPhoneNumber}><Phone size={18} />{c('footerCallButton')}</a></Reveal>
         </div>
       </section>
 
       <footer className="site-footer bg-[#171c1e] pt-8 text-[#e5e9e8] sm:pt-10" ref={footerRef}>
-        <div className="site-wrap footer-main grid grid-cols-1 gap-6 pb-6 md:grid-cols-2 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,.74fr)_minmax(0,.92fr)_minmax(0,1fr)] lg:gap-8 lg:pb-[31px]">
+        <div className="site-wrap footer-main">
           <div className="footer-brand">
             <a className="footer-logo-link" href={`${basePath}#home`} aria-label="MEKABRICKS home" onClick={(event) => { event.preventDefault(); navigateTo('home') }}>
-              <img src={logo} alt="" width="120" height="88" />
+              <img src={logo} alt="" width="120" height="88" loading="lazy" decoding="async" />
               <span className="brand-wordmark brand-wordmark-footer"><span className="brand-wordmark-meka">MEKA</span><span className="brand-wordmark-bricks">BRICKS</span></span>
             </a>
             <p>{c('footerDescription')}</p>
@@ -1202,6 +1267,61 @@ function App() {
   )
 }
 
+function PageSkeleton({ onDone }) {
+  const text = 'MEKABRICKS'
+  const [count, setCount] = useState(0)
+  const [phase, setPhase] = useState('typing')
+
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      const t = window.setTimeout(() => onDone?.(), 300)
+      return () => window.clearTimeout(t)
+    }
+    if (phase === 'typing') {
+      if (count < text.length) {
+        const t = window.setTimeout(() => setCount((c) => c + 1), 110)
+        return () => window.clearTimeout(t)
+      }
+      const t = window.setTimeout(() => setPhase('hold'), 150)
+      return () => window.clearTimeout(t)
+    }
+    if (phase === 'hold') {
+      const t = window.setTimeout(() => setPhase('scatter'), 2000)
+      return () => window.clearTimeout(t)
+    }
+    if (phase === 'scatter') {
+      const t = window.setTimeout(() => onDone?.(), 900)
+      return () => window.clearTimeout(t)
+    }
+    return undefined
+  }, [count, phase, onDone, text.length])
+
+  let theme = ''
+  try { theme = localStorage.getItem('mekabricks-theme') || '' } catch { theme = '' }
+
+  const letters = text.split('')
+  return <div className="app-shell font-body text-ink" data-theme={theme || undefined}>
+    <div className={`loader-screen${phase === 'scatter' ? ' is-scatter' : ''}`} aria-label="Loading MEKABRICKS" role="status">
+      <div className="loader-inner">
+        <div className="loader-word" aria-label={text}>
+          {letters.map((char, i) => {
+            const visible = i < count
+            const dir = i % 4
+            const style = {
+              '--sx': `${(i - 4.5) * 18}px`,
+              '--sy': `${(dir === 0 ? -1 : dir === 1 ? 1 : dir === 2 ? -0.6 : 0.8) * 120}px`,
+              '--sr': `${(i % 2 === 0 ? 1 : -1) * (18 + i * 5)}deg`,
+              '--sd': `${i * 35}ms`,
+            }
+            return <span key={i} className={`loader-letter${visible ? ' is-visible' : ''}${phase === 'scatter' ? ' is-scatter' : ''}`} style={style} aria-hidden="true">{char}</span>
+          })}
+        </div>
+        <p className="loader-sub">{phase === 'typing' ? 'Building strength...' : 'MEKA BRICKS'}</p>
+      </div>
+    </div>
+  </div>
+}
+
 function SectionSkeleton({ label = '' }) {
   return <div className="section-skeleton" aria-hidden="true">
     <div className="section-skeleton-head">
@@ -1259,18 +1379,38 @@ function SectionLink({ id, label, active, onNavigate, closeMenu = false }) {
 }
 
 function LanguageSwitch({ language, setLanguage, c }) {
-  return <div className="language-switch" role="group" aria-label={c('chooseLanguage')}>
+  return <div className="language-switch toggle-style-segment" role="group" aria-label={c('chooseLanguage')}>
     <button type="button" className={language === 'en' ? 'is-active' : ''} aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
     <button type="button" className={language === 'fr' ? 'is-active' : ''} aria-pressed={language === 'fr'} onClick={() => setLanguage('fr')}>FR</button>
   </div>
 }
 
+function Reveal({ as = 'div', children, from = 'left', delay = 0, className, style, amount = 0.18, ...props }) {
+  const reduce = useReducedMotion()
+  const Tag = motion[as] || motion.div
+  const x = from === 'left' ? -48 : from === 'right' ? 48 : 0
+  const y = from === 'up' ? 28 : 0
+  if (reduce) return <Tag className={className} style={style} {...props}>{children}</Tag>
+  return <Tag
+    className={className}
+    style={style}
+    initial={{ opacity: 0, x, y }}
+    whileInView={{ opacity: 1, x: 0, y: 0 }}
+    viewport={{ once: true, amount }}
+    transition={{ duration: 0.68, delay, ease: [0.22, 1, 0.36, 1] }}
+    {...props}
+  >{children}</Tag>
+}
+
 function SectionHeading({ kicker, title, description, headingId }) {
-  return <div className="section-heading mb-8 grid grid-cols-1 items-end gap-2.5 md:grid-cols-[1fr_minmax(260px,.7fr)] md:gap-10"><div><p className="eyebrow">{kicker}</p><h2 id={headingId} className="max-w-[680px] font-display text-4xl font-semibold leading-[.98] tracking-[-.01em] text-ink sm:text-5xl lg:text-[clamp(38px,4.3vw,56px)]">{title}</h2></div>{description && <p className="m-0 mb-1 max-w-[500px] text-xs leading-[1.75] text-muted sm:text-[13px]">{description}</p>}</div>
+  return <Reveal from="left" className="section-heading mb-8 grid grid-cols-1 items-end gap-2.5 md:grid-cols-[1fr_minmax(260px,.7fr)] md:gap-10">
+    <div><p className="eyebrow">{kicker}</p><h2 id={headingId} className="max-w-[680px] font-display text-4xl font-semibold leading-[.98] tracking-[-.01em] text-ink sm:text-5xl lg:text-[clamp(38px,4.3vw,56px)]">{title}</h2></div>
+    {description && <p className="m-0 mb-1 max-w-[500px] text-xs leading-[1.75] text-muted sm:text-[13px]">{description}</p>}
+  </Reveal>
 }
 
 function CategoryCard({ product, index, name, c, saved, onToggleSaved, onBrowse }) {
-  return <article className="category-card group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-line bg-surface shadow-none transition duration-200 hover:-translate-y-1 hover:shadow-soft">
+  return <article className="category-card group isolate flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-line bg-surface shadow-none transition duration-200 hover:-translate-y-1 hover:shadow-soft" style={{ '--stack-index': index }}>
     <button
       aria-label={`${saved ? c('removeSaved') : c('saveCategory')}: ${name}`}
       aria-pressed={saved}

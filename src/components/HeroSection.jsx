@@ -6,13 +6,15 @@ export default function HeroSection({ heroSlide, t }) {
   return (
     <section className="hero" id="home">
       <div aria-hidden="true" className="hero-slideshow">
-        {heroSlides.map((src, index) => (
+        {heroSlides.map((slide, index) => (
           <img
             className={`hero-photo ${heroSlide === index ? 'hero-photo-active' : ''}`}
             decoding="async"
-            key={src}
+            key={slide.src}
             alt=""
-            src={src}
+            src={slide.src}
+            srcSet={slide.srcSet}
+            sizes="(max-width: 720px) 100vw, 70vw"
           />
         ))}
       </div>

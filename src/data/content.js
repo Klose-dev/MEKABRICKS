@@ -115,12 +115,19 @@ export const photos = {
 const heroFiles = [
   ['WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Building Blocks'],
   ['WhatsApp Image 2026-12-26 at 23.35.35.jpeg', 'Paving Blocks'],
-  ['WhatsApp Image 2026-12-26 at 23.59.08.jpeg', 'cement'],
 ]
 
-export const heroSlides = heroFiles.map(([file, folder]) => image(file, folder))
+export const heroSlides = heroFiles.map(([file, folder]) => {
+  const imageData = responsiveImage(file, folder)
+  return {
+    src: image(file, folder),
+    srcSet: imageData?.srcSet,
+    width: imageData?.width,
+    height: imageData?.height,
+  }
+})
 
-export const logo = assetUrl('mekabricks-logo.png')
+export const logo = assetUrl('mekabricks-logo.webp')
 
 // Fill these in only after the business confirms the destination.
 export const business = {
