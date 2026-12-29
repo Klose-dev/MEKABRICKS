@@ -1,6 +1,8 @@
 # MEKABRICKS website
 
-The site is one React/Vite single-page application with anchored sections for Home, Products, Calculator, Gallery, Location, About and Contact. Section links use the URL hash and browser history. Product-category browsing switches in place inside the Products section.
+The site is one React/Vite single-page application with anchored sections for Home, About, Products, Gallery, Videos, Calculator, Feedback, FAQ and Contact. Section links use the URL hash and browser history. Product-category browsing switches in place inside the Products section.
+
+Styling is built with Tailwind CSS v4 through `@tailwindcss/vite` and the `@import "tailwindcss";` entry in `src/index.css`. Theme tokens are exposed through `@theme inline`, dark mode uses the `data-theme` attribute via a custom `dark` variant, and the remaining layered CSS covers complex animations and legacy component details.
 
 ## Run locally
 
@@ -11,7 +13,7 @@ npm run dev
 
 ## Language and theme
 
-- The EN / FR selector translates navigation, product labels, calculator fields, gallery controls, location states, contact form labels and WhatsApp messages.
+- The EN / FR selector translates navigation, product labels, calculator fields, gallery controls, feedback and contact form labels, and WhatsApp messages.
 - Language preference is stored in local browser storage and updates the document language.
 - Theme follows the device preference on first visit. The light/dark choice is saved for later visits.
 
@@ -19,9 +21,9 @@ npm run dev
 
 - Product photos remain in their supplied folders under `public/images/`. The Building Blocks, Paving Blocks, Floor Decking Blocks and cement folders currently contain reference photos; the site labels them as photos to identify, not confirmed stock or product variations.
 - Floor decking blocks use `dacking.jpeg` as the category-card and first displayed image.
-- Foundation blocks and other concrete materials currently have no supplied reference photos. Their cards and category states show this clearly.
+- Foundation blocks currently have no supplied reference photos. The category card and category state show this clearly.
 - Product type, cement bag weight and requested quantity are separate fields. Product details and availability still need confirmation from MEKABRICKS.
-- Foundation blocks and other cement-based materials still have no supplied reference photos; the interface states this clearly.
+- The "Other cement-based materials" category card has been removed following customer feedback, leaving five product categories.
 - Each category has bilingual overview copy, typical applications, key-detail fields and category FAQs in `src/data/productDetails.js`. These are practical planning notes, not confirmed engineering specifications, prices or stock claims.
 - Category views have deep-linkable URLs (`#products/<category-id>`) and update the document title, description, canonical, Open Graph/Twitter tags and JSON-LD at runtime (`src/lib/seo.js`). `/products/<category-id>` path parsing is also supported if the host rewrites unknown paths to `index.html`.
 - The catalogue supports category search, saved categories (stored in local storage) and a block-type comparison table.
@@ -52,18 +54,18 @@ npm run dev
 
 ## Business data still to confirm
 
-- Exact street address and opening hours (`business = { address: '', hours: '' }` in `src/data/content.js`), plus a map pin / Google Business Profile.
+- Exact street address and opening hours (`business = { address: '', hours: '' }` in `src/data/content.js`), plus a Google Business Profile.
 - Official Facebook/Instagram/LinkedIn/TikTok links (the business email `Couragemenumeka@gmail.com` is configured).
 - Real customer testimonials and permissioned project photos (none have been invented).
 - Confirmed prices, stock levels, block face sizes, cement bag weights and delivery charges/times.
 - Production domain (`VITE_SITE_URL`) and analytics ID (`VITE_GA_MEASUREMENT_ID`).
 
-## Gallery and location
+## Gallery
 
 - The gallery filters supplied reference photos and opens a keyboard and touch friendly image viewer with neutral captions showing the category and reference number.
 - The "Our materials / Choose a product category" cards carry bilingual, attention-grabbing descriptions based on block type (foundation, building, floor decking, paving or cement) that highlight MEKABRICKS vibrated blocks. The first category card shows its lead description above the reference count, and each sub-image inside a category detail gets its own rotating description in the card copy and image alt text. Copy lives in `src/data/uiCopy.js` (`material*` keys) with rotation in `src/data/content.js` (`materialCaptionKey`). `npm run check` verifies every description exists in EN/FR, mentions vibrated blocks, and contains no dash used to join words.
-- No business address is configured in `src/data/content.js`. The map section shows an unconfirmed-location state and keeps Google Maps and directions disabled until the business confirms an address.
-- Current-location permission is requested only after the visitor uses that control.
+- The embedded map section has been removed following customer feedback. Contact details and the footer Google Maps link remain available for visitors who need directions.
+- The visitor feedback section remains in place and sends prepared feedback to the team on WhatsApp.
 
 ## Videos
 

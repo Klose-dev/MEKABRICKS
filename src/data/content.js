@@ -82,7 +82,6 @@ const catalogue = [
   { id: 'floor-decking', name: 'Floor decking blocks', folder: 'Floor decking blocks', files: photoFiles.decking, mainImage: 'dacking.jpeg' },
   { id: 'paving', name: 'Paving blocks', folder: 'Paving Blocks', files: photoFiles.paving, mainImage: 'paving-blocks-main.png' },
   { id: 'cement', name: 'Cement', folder: 'cement', files: photoFiles.cement },
-  { id: 'other-cement-materials', name: 'Other cement-based materials', folder: null, files: [] },
 ]
 
 export const products = catalogue.map(({ id, name, folder, files, mainImage }) => {

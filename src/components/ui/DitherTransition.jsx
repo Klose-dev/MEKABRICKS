@@ -15,7 +15,7 @@ export default function DitherTransition({ className = '', flip = false }) {
   const foamMaskId = `dt-foam-mask-${uid}`
 
   return (
-    <div className={`dither-transition${flip ? ' is-flip' : ''} ${className}`.trim()} aria-hidden="true">
+    <div className={`dither-transition relative -my-0.5 h-[84px] overflow-hidden bg-paper pointer-events-none${flip ? ' is-flip' : ''} ${className}`.trim()} aria-hidden="true">
       <svg className="dither-transition-svg" viewBox="0 0 1280 320" preserveAspectRatio="none" fill="none">
         <defs>
           <linearGradient id={seaId} x1="0" y1="0" x2="0" y2="320" gradientUnits="userSpaceOnUse">

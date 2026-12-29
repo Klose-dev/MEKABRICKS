@@ -27,7 +27,7 @@ const uiCopy = (await import('../src/data/uiCopy.js')).default
 const { videos } = await import('../src/data/videos.js')
 const { products, materialCaptionKey } = await import('../src/data/content.js')
 
-const productIds = ['foundation', 'building', 'floor-decking', 'paving', 'cement', 'other-cement-materials']
+const productIds = ['foundation', 'building', 'floor-decking', 'paving', 'cement']
 const languages = ['en', 'fr']
 
 for (const language of languages) {

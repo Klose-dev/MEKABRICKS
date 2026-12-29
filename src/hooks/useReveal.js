@@ -4,8 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const TARGETS = '.section-heading, .intro-grid > div, .about-photo, .about-copy, .process-step, .category-card, .variation-card, .quote-panel, .gallery-tile, .video-card, .calculator-layout > *, .location-copy, .map-live-wrap, .faq-card, .feedback-intro, .feedback-form, .feedback-score, .contact-intro, .contact-form, .footer-quote-inner > *, .footer-main > *'
-const SECTION_TARGETS = '.intro-section, .about-section, .catalog-section, .gallery-section, .video-section, .calculator-section, .location-section, .faq-section, .feedback-section, .contact-section, .footer-quote-band'
+const TARGETS = '.section-heading, .intro-grid > div, .about-photo, .about-copy, .process-step, .category-card, .variation-card, .quote-panel, .gallery-tile, .video-card, .calculator-layout > *, .faq-card, .feedback-intro, .feedback-form, .feedback-score, .contact-intro, .contact-form, .footer-quote-inner > *, .footer-main > *'
+const SECTION_TARGETS = '.intro-section, .about-section, .catalog-section, .gallery-section, .video-section, .calculator-section, .faq-section, .feedback-section, .contact-section, .footer-quote-band'
 
 /** Cinematic scroll reveals inspired by dithering/scroll hero transitions. */
 export function useReveal() {

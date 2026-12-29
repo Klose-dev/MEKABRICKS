@@ -19,8 +19,8 @@ function VideoCard({ video, c, title }) {
     trackEvent('video_play', { id: video.id })
   }
 
-  return <article className="video-card">
-    <div className="video-frame">
+  return <article className="video-card group relative min-w-0 overflow-hidden rounded-[10px] border border-line bg-surface">
+    <div className="video-frame relative aspect-video overflow-hidden bg-dark">
       {playing ? (
         <div className="video-player-shell">
           <video
@@ -57,22 +57,22 @@ function VideoCard({ video, c, title }) {
         </button>
       )}
     </div>
-    <div className="video-card-copy">
-      <h3>{title}</h3>
-      <p>{c('videoCaptionPending')}</p>
+    <div className="video-card-copy px-3.5 py-3 sm:px-4">
+      <h3 className="font-display text-2xl font-semibold leading-none text-ink sm:text-[25px]">{title}</h3>
+      <p className="mt-1.5 text-[10px] text-muted">{c('videoCaptionPending')}</p>
     </div>
   </article>
 }
 
 function VideoSection({ c }) {
   if (!videos.length) return null
-  return <section className="video-section" id="videos" aria-labelledby="video-title">
+  return <section className="video-section bg-paper py-14 sm:py-16 lg:py-[84px]" id="videos" aria-labelledby="video-title">
     <div className="site-wrap">
-      <div className="section-heading">
-        <div><p className="eyebrow">{c('videoKicker')}</p><h2 id="video-title">{c('videoTitle')}</h2></div>
-        <p>{c('videoBody')}</p>
+      <div className="section-heading mb-8 grid items-end gap-4 md:grid-cols-[1fr_minmax(260px,.7fr)] md:gap-10">
+        <div><p className="eyebrow">{c('videoKicker')}</p><h2 id="video-title" className="font-display text-4xl font-semibold leading-[.98] tracking-[-.01em] text-ink sm:text-5xl">{c('videoTitle')}</h2></div>
+        <p className="m-0 max-w-[500px] text-[13px] leading-[1.75] text-muted">{c('videoBody')}</p>
       </div>
-      <div className="video-grid">
+      <div className="video-grid grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-[18px]">
         {videos.map((video) => (
           <VideoCard key={video.id} video={video} c={c} title={c(video.titleKey)} />
         ))}

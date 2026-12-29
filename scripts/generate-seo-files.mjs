@@ -8,9 +8,9 @@ const distDir = path.join(root, 'dist')
 const fileEnv = loadEnv('production', root, '')
 const rawSiteUrl = (process.env.VITE_SITE_URL || process.env.SITE_URL || fileEnv.VITE_SITE_URL || fileEnv.SITE_URL || '').trim()
 
-const categoryIds = ['foundation', 'building', 'floor-decking', 'paving', 'cement', 'other-cement-materials']
+const categoryIds = ['foundation', 'building', 'floor-decking', 'paving', 'cement']
 
-const sections = ['', '#products', '#gallery', '#calculator', '#location', '#faq', '#contact']
+const sections = ['', '#products', '#videos', '#gallery', '#calculator', '#faq', '#feedback', '#contact']
 const categoryUrls = categoryIds.map((id) => `#products/${id}`)
 
 const normaliseSiteUrl = (value) => {

@@ -65,19 +65,6 @@ export const productDetails = {
         { question: 'Which cement type is right for my project?', answer: 'Different structural and general works need different cement specifications. Tell us what you are building and the team will confirm the correct type.' },
       ],
     },
-    'other-cement-materials': {
-      tagline: 'Additional cement-based products on request.',
-      description: 'Other cement-based building materials can be requested from MEKABRICKS. Send the product, quantity and project location so the team can confirm availability and current pricing.',
-      applications: ['Specialist construction needs', 'Additional cement-based products', 'Project-specific enquiries'],
-      type: 'Cement-based building materials',
-      fit: 'Additional construction products on request',
-      placement: 'Depends on the product requested',
-      confirmNote: 'Available products, quantities and pricing',
-      faqs: [
-        { question: 'Can I request a product that is not listed?', answer: 'Yes. Send the product name, quantity and project location on WhatsApp. The team will confirm whether it is available and provide current pricing.' },
-        { question: 'Why are there no photos in this category yet?', answer: 'No reference photos have been supplied for this category. Contact MEKABRICKS to confirm the current range and request details.' },
-      ],
-    },
   },
   fr: {
     foundation: {
@@ -143,19 +130,6 @@ export const productDetails = {
       faqs: [
         { question: 'Combien de ciment me faut-il ?', answer: 'La quantité dépend du mélange et des travaux. Envoyez les détails du projet ou votre liste de matériaux afin que l’équipe vous aide à confirmer le nombre de sacs.' },
         { question: 'Quel type de ciment convient à mon projet ?', answer: 'Les travaux structurels et généraux nécessitent différentes spécifications de ciment. Dites-nous ce que vous construisez et l’équipe confirmera le type adapté.' },
-      ],
-    },
-    'other-cement-materials': {
-      tagline: 'D’autres produits à base de ciment sur demande.',
-      description: 'D’autres matériaux de construction à base de ciment peuvent être demandés à MEKABRICKS. Envoyez le produit, la quantité et le lieu du projet afin que l’équipe confirme la disponibilité et les prix actuels.',
-      applications: ['Besoins de construction spécifiques', 'Autres produits à base de ciment', 'Demandes particulières'],
-      type: 'Matériaux de construction à base de ciment',
-      fit: 'Produits complémentaires sur demande',
-      placement: 'Selon le produit demandé',
-      confirmNote: 'Produits disponibles, quantités et prix',
-      faqs: [
-        { question: 'Puis-je demander un produit qui n’est pas listé ?', answer: 'Oui. Envoyez le nom du produit, la quantité et le lieu du projet sur WhatsApp. L’équipe confirmera sa disponibilité et communiquera les prix actuels.' },
-        { question: 'Pourquoi cette catégorie n’a-t-elle pas encore de photos ?', answer: 'Aucune photo de référence n’a encore été fournie pour cette catégorie. Contactez MEKABRICKS pour connaître la gamme actuelle et demander des précisions.' },
       ],
     },
   },

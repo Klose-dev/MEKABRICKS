@@ -2,6 +2,8 @@
 
 MEKABRICKS is a construction materials manufacturer and supplier serving projects across Cameroon, including Yaoundé and Douala. We specialise in concrete foundation, building, floor decking and paving blocks, as well as cement and related materials.
 
+The site is built with React 19, Vite 7 and Tailwind CSS v4 (`@tailwindcss/vite`).
+
 ## Run locally
 
 ```powershell

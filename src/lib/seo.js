@@ -8,7 +8,6 @@ const categoryKeys = {
   'floor-decking': 'categoryDecking',
   paving: 'categoryPaving',
   cement: 'categoryCement',
-  'other-cement-materials': 'categoryOther',
 }
 
 const defaults = {

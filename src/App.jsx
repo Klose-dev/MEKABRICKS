@@ -47,7 +47,6 @@ import { productDetail } from './data/productDetails.js'
 import uiCopy from './data/uiCopy.js'
 import ImageWithFallback from './components/ui/ImageWithFallback.jsx'
 import DitherTransition from './components/ui/DitherTransition.jsx'
-const LocationMap = lazy(() => import('./components/LocationMap.jsx'))
 const VideoSection = lazy(() => import('./components/VideoSection.jsx'))
 import './index.css'
 import { withTransition } from './lib/transition.js'
@@ -77,7 +76,6 @@ const navigation = [
   ['gallery', 'navGallery'],
   ['videos', 'navVideos'],
   ['calculator', 'navCalculator'],
-  ['location', 'navLocation'],
   ['feedback', 'navFeedback'],
   ['contact', 'navContact'],
 ]
@@ -94,7 +92,6 @@ const categoryKeys = {
   'floor-decking': 'categoryDecking',
   paving: 'categoryPaving',
   cement: 'categoryCement',
-  'other-cement-materials': 'categoryOther',
 }
 
 function loadSavedCategories() {
@@ -284,7 +281,7 @@ function App() {
   }
 
   const c = (key) => uiCopy[language][key] || uiCopy.en[key] || key
-  const categoryName = (product) => c(categoryKeys[product.id] || 'categoryOther')
+  const categoryName = (product) => c(categoryKeys[product.id] || 'categoryCement')
 
   const itemLabel = (product, item, index) => {
     if (item.labelKey) return c(item.labelKey)
@@ -718,7 +715,7 @@ function App() {
   const feedbackProgressPct = Math.round((feedbackProgress / 3) * 100)
 
   return (
-    <div className={`app-shell${menuOpen ? ' mobile-menu-open' : ''}${footerVisible ? ' footer-is-visible' : ''}`} data-theme={theme}>
+    <div className={`app-shell font-body text-ink antialiased${menuOpen ? ' mobile-menu-open' : ''}${footerVisible ? ' footer-is-visible' : ''}`} data-theme={theme}>
       <div className="scroll-progress" aria-hidden="true"><span style={{ width: `${scrollProgress}%` }} /></div>
       <a
         className="skip-link"
@@ -733,24 +730,24 @@ function App() {
         {c('skipToContent')}
       </a>
 
-      <div className="topbar">
-        <div className="site-wrap topbar-inner">
+      <div className="topbar bg-[#191e20] text-[11px] font-semibold text-[#e9ebea]">
+        <div className="site-wrap topbar-inner flex min-h-[35px] items-center justify-between gap-5">
           <span><MapPin size={14} aria-hidden="true" />{c('serviceArea')}</span>
           <span>{c('shortPromise')}</span>
           <a href={`tel:+${whatsappPhoneNumber}`}><Phone size={14} aria-hidden="true" />{phoneDisplay}</a>
         </div>
       </div>
 
-      <header className="site-header">
-        <div className="site-wrap header-inner">
+      <header className="site-header sticky top-0 z-30 border-b border-line bg-paper">
+        <div className="site-wrap header-inner flex min-h-[68px] items-center justify-between gap-4 md:min-h-[82px] md:gap-6">
           <a className="brand" href={`${basePath}#home`} onClick={(event) => { event.preventDefault(); navigateTo('home') }} aria-label="MEKABRICKS home">
             <img src={logo} alt="MEKABRICKS" width="106" height="68" />
             <span className="brand-wordmark"><span className="brand-wordmark-meka">MEKA</span><span className="brand-wordmark-bricks">BRICKS</span></span>
           </a>
-          <nav className="desktop-nav" aria-label={language === 'fr' ? 'Navigation principale' : 'Main navigation'}>
+          <nav className="desktop-nav hidden min-w-0 items-center justify-center gap-3 min-[981px]:flex xl:gap-5" aria-label={language === 'fr' ? 'Navigation principale' : 'Main navigation'}>
             {navigation.map(([id, key]) => <SectionLink key={id} id={id} label={c(key)} active={activeSection === id} onNavigate={navigateTo} />)}
           </nav>
-          <div className="header-actions">
+          <div className="header-actions flex flex-none items-center gap-2">
             <a className="quote-nav" aria-label={`${c('quoteList')} (${quoteCount})`} href={`${basePath}#quote-list`} onClick={(event) => { event.preventDefault(); navigateTo('quote-list') }}>
               <ShoppingBasket size={17} aria-hidden="true" />
               {basket.length > 0 && <b>{quoteCount}</b>}
@@ -772,7 +769,7 @@ function App() {
       </header>
 
       <main id="main-content" tabIndex="-1">
-        <section className="hero-section" id="home" aria-labelledby="hero-title">
+        <section className="hero-section relative flex min-h-[620px] items-center overflow-hidden bg-[#202427] text-white lg:min-h-[640px]" id="home" aria-labelledby="hero-title">
           <div className="hero-media" aria-hidden="true">
             {heroSlides.map((src, index) => {
               const isCurrent = index === heroSlide
@@ -783,16 +780,16 @@ function App() {
             })}
             <div className="hero-shade" />
           </div>
-          <div className="site-wrap hero-layout">
-            <div className="hero-copy">
+          <div className="site-wrap hero-layout relative flex min-h-[620px] items-center lg:min-h-[640px]">
+            <div className="hero-copy relative z-[1] w-full pb-28 pt-20 lg:w-[min(620px,56%)] lg:pb-[78px] lg:pt-16">
               <p className="hero-eyebrow"><span />{c('heroEyebrow')}</p>
-              <h1 id="hero-title">{c('heroLine1')}<br /><em>{c('heroLine2')}</em></h1>
-              <p className="hero-lead"><TypedText text={c('heroBody')} /></p>
-              <div className="hero-actions">
+              <h1 id="hero-title" className="m-0 font-display text-[clamp(52px,7vw,90px)] font-bold leading-[.9] tracking-[-.015em] text-white">{c('heroLine1')}<br /><em>{c('heroLine2')}</em></h1>
+              <p className="hero-lead mb-6 mt-6 min-h-[3.4em] max-w-[510px] text-[15px] leading-[1.72] text-[#d5d8d9]"><TypedText text={c('heroBody')} /></p>
+              <div className="hero-actions flex flex-wrap gap-2.5">
                 <button className="button button-primary" type="button" onClick={() => navigateTo('products')}>{c('exploreProducts')} <ArrowRight size={17} /></button>
                 <a className="button button-whatsapp" href={whatsappLink(language === 'fr' ? 'Bonjour MEKABRICKS, je souhaite demander un devis.' : 'Hello MEKABRICKS, I would like to request a quote.')} onClick={() => trackEvent('whatsapp_click', { source: 'hero' })} target="_blank" rel="noreferrer"><WhatsAppIcon size={17} />{c('whatsappQuote')}</a>
               </div>
-              <div className="hero-proof"><span><Check size={15} />{c('heroProof1')}</span><span><Check size={15} />{c('heroProof2')}</span></div>
+              <div className="hero-proof mt-8 flex flex-wrap gap-5 text-[10px] text-[#dfe2e2]"><span><Check size={15} />{c('heroProof1')}</span><span><Check size={15} />{c('heroProof2')}</span></div>
             </div>
             <div className="hero-caption"><span>01 / 0{heroSlides.length}</span><span>{c('imagesNote')}</span></div>
           </div>
@@ -804,18 +801,18 @@ function App() {
         </section>
         <DitherTransition />
 
-        <section className="intro-section" aria-labelledby="intro-title">
-          <div className="site-wrap intro-grid">
-            <div><p className="eyebrow">{c('introKicker')}</p><h2 id="intro-title">{c('introTitle')}</h2></div>
+        <section className="intro-section bg-surface py-11 sm:py-14 lg:py-[66px] lg:pb-[62px]" aria-labelledby="intro-title">
+          <div className="site-wrap intro-grid grid grid-cols-1 items-end gap-4 md:grid-cols-2 md:gap-16">
+            <div><p className="eyebrow">{c('introKicker')}</p><h2 id="intro-title" className="max-w-[680px] font-display text-[clamp(38px,4.2vw,54px)] font-semibold leading-[.98] tracking-[-.01em] text-ink">{c('introTitle')}</h2></div>
             <div><p>{c('introBody')}</p><button className="text-action" type="button" onClick={() => navigateTo('about')}>{c('aboutLink')} <ArrowRight size={16} /></button></div>
           </div>
         </section>
 
-        <section className="about-section" id="about" aria-labelledby="about-title">
-          <div className="site-wrap about-layout">
+        <section className="about-section bg-surface py-14 lg:py-[82px]" id="about" aria-labelledby="about-title">
+          <div className="site-wrap about-layout grid grid-cols-1 items-center gap-6 md:grid-cols-2 md:gap-14">
             <div className="about-photo"><ImageWithFallback src={photos.about} imageData={photos.aboutData} sizes="(max-width: 720px) 92vw, 46vw" alt={language === 'fr' ? 'Blocs de béton MEKABRICKS' : 'MEKABRICKS concrete building blocks'} /><span>{c('imagesNote')}</span></div>
-            <div className="about-copy"><p className="eyebrow">{c('aboutKicker')}</p><h2 id="about-title">{c('aboutTitle')}</h2><p>{c('aboutBody')}</p>
-              <div className="process-list">
+            <div className="about-copy min-w-0"><p className="eyebrow">{c('aboutKicker')}</p><h2 id="about-title" className="font-display text-[clamp(40px,4.5vw,56px)] font-semibold leading-[.98] tracking-[-.01em] text-ink">{c('aboutTitle')}</h2><p>{c('aboutBody')}</p>
+              <div className="process-list grid gap-3">
                 <ProcessStep icon={<Blocks size={19} />} title={c('stepChoose')} detail={c('stepChooseBody')} />
                 <ProcessStep icon={<ShieldCheck size={19} />} title={c('stepQuote')} detail={c('stepQuoteBody')} />
                 <ProcessStep icon={<Truck size={19} />} title={c('stepDelivery')} detail={c('stepDeliveryBody')} />
@@ -825,12 +822,12 @@ function App() {
         </section>
         <DitherTransition flip />
 
-        <section className="catalog-section" id="products" aria-labelledby="catalog-title">
+        <section className="catalog-section bg-surface-2 py-14 lg:py-[82px] lg:pb-[90px]" id="products" aria-labelledby="catalog-title">
           <div className="site-wrap">
             {!activeCategory ? <>
               <SectionHeading kicker={c('rangeKicker')} title={c('rangeTitle')} description={c('rangeBody')} headingId="catalog-title" />
 
-              <div className="catalog-toolbar">
+              <div className="catalog-toolbar sticky top-16 z-[8] mb-5 flex flex-wrap items-center justify-between gap-2.5 bg-paper/90 py-2.5 backdrop-blur-md md:top-[76px]">
                 <label className="catalog-search">
                   <Search aria-hidden="true" size={17} />
                   <span className="sr-only">{c('searchLabel')}</span>
@@ -841,7 +838,7 @@ function App() {
                     placeholder={c('searchPlaceholder')}
                   />
                 </label>
-                <div className="catalog-toolbar-actions">
+                <div className="catalog-toolbar-actions flex flex-wrap gap-2">
                   <button
                     aria-pressed={savedOnly}
                     className={`filter-chip catalog-tool-button${savedOnly ? ' is-selected' : ''}`}
@@ -894,7 +891,7 @@ function App() {
                 </div>
               </section>}
 
-              {filteredProducts.length ? <div className="category-grid">
+              {filteredProducts.length ? <div className="category-grid grid grid-cols-1 gap-3.5 min-[421px]:grid-cols-2 lg:grid-cols-3 lg:gap-4">
                 {filteredProducts.map((product) => <CategoryCard
                   key={product.id}
                   product={product}
@@ -924,7 +921,7 @@ function App() {
               quoteCount={quoteCount}
             />}
 
-            <section className={`quote-panel${basket.length ? '' : ' is-empty'}`} id="quote-list" aria-labelledby="quote-title">
+            <section className={`quote-panel grid grid-cols-1 gap-3.5 rounded-[10px] border border-line bg-surface p-4 shadow-soft lg:grid-cols-[minmax(200px,.8fr)_minmax(220px,1.25fr)_auto] lg:items-center lg:gap-[23px] lg:p-6${basket.length ? '' : ' is-empty'}`} id="quote-list" aria-labelledby="quote-title">
               <div className="quote-heading">
                 <p className="eyebrow">{c('quoteKicker')}</p>
                 <h3 id="quote-title">{basket.length ? `${quoteCount} ${c('quoteItems')}` : c('quoteEmpty')}</h3>
@@ -952,13 +949,13 @@ function App() {
           </div>
         </section>
 
-        <section className="gallery-section" id="gallery" aria-labelledby="gallery-title">
+        <section className="gallery-section bg-surface-2 py-14 lg:py-[84px] lg:pb-[90px]" id="gallery" aria-labelledby="gallery-title">
           <div className="site-wrap">
             <SectionHeading kicker={c('galleryKicker')} title={c('galleryTitle')} description={c('galleryBody')} headingId="gallery-title" />
-            <div className="gallery-filters" role="group" aria-label={language === 'fr' ? 'Filtrer les images' : 'Filter images'}>
+            <div className="gallery-filters mb-5 flex gap-2 overflow-x-auto pb-2" role="group" aria-label={language === 'fr' ? 'Filtrer les images' : 'Filter images'}>
               {galleryFilters.map((filter) => <button key={filter.id} type="button" className={galleryFilter === filter.id ? 'filter-chip is-selected' : 'filter-chip'} aria-pressed={galleryFilter === filter.id} onClick={() => { setGalleryFilter(filter.id); setLightboxIndex(null) }}>{filter.label}</button>)}
             </div>
-            {visibleGallery.length ? <div className="gallery-grid">
+            {visibleGallery.length ? <div className="gallery-grid grid auto-rows-[105px] grid-cols-2 gap-2 md:auto-rows-[118px] md:grid-cols-4 md:gap-2.5">
               {visibleGallery.map((image, index) => <button className={`gallery-tile gallery-shape-${index % 4}`} key={image.id} type="button" onClick={(event) => openLightbox(index, event.currentTarget)} aria-label={`${c('openImage')}: ${image.caption}`}>
                 <ImageWithFallback src={image.src} imageData={image.imageData} sizes="(max-width: 720px) 46vw, 300px" alt={`${image.category} · ${c('imagesNote')}`} />
                 <span className="gallery-caption">{image.caption}</span>
@@ -974,13 +971,13 @@ function App() {
         </DeferredMount>
         <DitherTransition />
 
-        <section className="calculator-section" id="calculator" aria-labelledby="calculator-title">
+        <section className="calculator-section bg-paper py-14 lg:py-[86px] lg:pb-[91px]" id="calculator" aria-labelledby="calculator-title">
           <div className="site-wrap">
             <SectionHeading kicker={c('calculatorKicker')} title={c('calculatorTitle')} description={c('calculatorBody')} headingId="calculator-title" />
-            <div className="calculator-layout">
-              <form className="calculator-form" onSubmit={(event) => { event.preventDefault(); if (!estimateInvalid) sendEstimate() }}>
+            <div className="calculator-layout grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[minmax(0,1.12fr)_minmax(300px,.88fr)] lg:gap-[18px]">
+              <form className="calculator-form rounded-[10px] border border-line bg-surface p-4 sm:p-6 lg:p-[27px]" onSubmit={(event) => { event.preventDefault(); if (!estimateInvalid) sendEstimate() }}>
                 <div className="calc-form-heading"><Ruler size={19} /><h3>{language === 'fr' ? 'Dimensions du mur' : 'Wall measurements'}</h3></div>
-                <div className="calc-fields">
+                <div className="calc-fields grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                   <NumberField label={c('wallLength')} value={wallLength} setValue={setWallLength} unit="m" min="0.1" step="0.1" />
                   <NumberField label={c('wallHeight')} value={wallHeight} setValue={setWallHeight} unit="m" min="0.1" step="0.1" />
                   <NumberField label={c('openings')} value={openings} setValue={setOpenings} unit={c('squareMetres')} min="0" step="0.1" />
@@ -1000,7 +997,7 @@ function App() {
                 </div>
                 <p className={estimateInvalid ? 'form-help is-error' : 'form-help'}><CircleHelp size={16} />{estimateInvalid ? c('invalidMeasurements') : (language === 'fr' ? `Formule : ((longueur + joint) × (hauteur + joint)) = surface par bloc. Blocs = surface nette / surface par bloc, plus marge de perte. Confirmez avec l'équipe MEKABRICKS.` : `Formula: ((block length + joint) × (block height + joint)) = area per block. Blocks = net area / area per block, plus waste allowance. Confirm with the MEKABRICKS team.`)}</p>
               </form>
-              <div className="estimate-panel" aria-live="polite">
+              <div className="estimate-panel flex min-h-[300px] flex-col items-start rounded-[10px] bg-dark p-5 text-white sm:p-6 lg:min-h-0 lg:p-[29px]" aria-live="polite">
                 <p className="eyebrow">{c('estimateLabel')}</p>
                 <div className="estimate-number" aria-live="polite" aria-atomic="true"><span aria-hidden="true">{rollingEstimate.toLocaleString(language === 'fr' ? 'fr-FR' : 'en-US')}</span><span className="sr-only">{estimatedBlocks.toLocaleString(language === 'fr' ? 'fr-FR' : 'en-US')}</span></div>
                 <strong>{c('blocks')}</strong>
@@ -1013,47 +1010,31 @@ function App() {
           </div>
         </section>
 
-        <section className="location-section" id="location" aria-labelledby="location-title">
-          <div className="site-wrap location-layout">
-            <div className="location-copy"><p className="eyebrow">{c('mapKicker')}</p><h2 id="location-title">{c('mapTitle')}</h2><p>{c('mapBody')}</p>
-              <div className="location-card"><span className="location-icon"><MapPin size={21} /></span><div><strong>{business.address || c('locationNotConfirmed')}</strong><p>{business.address || c('locationFallback')}</p></div></div>
-            </div>
-            <div className="map-live-wrap">
-              <DeferredMount rootMargin="600px 0px" placeholder={<MapSkeleton label={c('locationKicker')} />}>
-                <Suspense fallback={<MapSkeleton label={c('locationKicker')} />}>
-                  <LocationMap language={language} theme={theme} t={c} address={business.address} />
-                </Suspense>
-              </DeferredMount>
-            </div>
-          </div>
-        </section>
-        <DitherTransition flip />
-
-        <section className="faq-section" id="faq" aria-labelledby="faq-title">
+        <section className="faq-section bg-surface py-14 lg:py-[78px]" id="faq" aria-labelledby="faq-title">
           <div className="site-wrap"><SectionHeading kicker={c('faqKicker')} title={c('faqTitle')} description={c('faqBody')} headingId="faq-title" />
-            <div className="faq-grid">{FAQ_NUMBERS.map((number) => <details className="faq-card" key={number}><summary>{c(`faqQuestion${number}`)}<Plus size={18} /></summary><p>{c(`faqAnswer${number}`)}</p></details>)}</div>
+            <div className="faq-grid grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3">{FAQ_NUMBERS.map((number) => <details className="faq-card rounded-[9px] border border-line bg-paper transition hover:shadow-soft" key={number}><summary className="flex min-h-[58px] cursor-pointer list-none items-center justify-between gap-3.5 px-4 py-3.5 text-xs font-bold text-ink sm:min-h-[62px] sm:px-[17px] sm:text-[13px]">{c(`faqQuestion${number}`)}<Plus size={18} /></summary><p className="m-0 px-[17px] pb-[17px] text-xs leading-[1.7] text-muted">{c(`faqAnswer${number}`)}</p></details>)}</div>
           </div>
         </section>
 
-        <section className="feedback-section" id="feedback" aria-labelledby="feedback-title">
-          <div className="site-wrap feedback-layout">
+        <section className="feedback-section bg-paper py-14 sm:py-16 lg:py-20" id="feedback" aria-labelledby="feedback-title">
+          <div className="site-wrap feedback-layout grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,.9fr)_minmax(340px,1.1fr)] lg:gap-14">
             <div className="feedback-intro">
               <p className="eyebrow">{c('feedbackKicker')}</p>
-              <h2 id="feedback-title">{c('feedbackTitle')}</h2>
-              <p>{c('feedbackBody')}</p>
-              <div className="feedback-score" aria-hidden="true">
-                <span className="feedback-score-number">5.0</span>
-                <div className="feedback-score-stars">{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={18} fill="currentColor" />)}</div>
+              <h2 id="feedback-title" className="font-display text-4xl font-semibold leading-[.96] tracking-[.01em] text-ink sm:text-5xl">{c('feedbackTitle')}</h2>
+              <p className="mt-3.5 max-w-[470px] text-[13px] leading-[1.75] text-muted">{c('feedbackBody')}</p>
+              <div className="feedback-score mt-6 inline-flex max-w-full flex-wrap items-center gap-3.5 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-soft" aria-hidden="true">
+                <span className="feedback-score-number font-display text-4xl font-bold leading-none text-ink">5.0</span>
+                <div className="feedback-score-stars flex gap-1 text-[#f59a1a]">{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={18} fill="currentColor" />)}</div>
               </div>
             </div>
-            <form className="feedback-form" onSubmit={sendFeedback}>
-              <div className="form-progress" aria-label={language === 'fr' ? 'Progression du formulaire' : 'Form progress'}>
-                <div className="form-progress-head"><span>{language === 'fr' ? 'Progression' : 'Progress'}</span><strong>{feedbackProgressPct}%</strong></div>
-                <div className="form-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={feedbackProgressPct}><span style={{ width: `${feedbackProgressPct}%` }} /></div>
+            <form className="feedback-form grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-soft sm:p-6" onSubmit={sendFeedback}>
+              <div className="form-progress grid gap-2 rounded-lg border border-line bg-paper px-3.5 py-3" aria-label={language === 'fr' ? 'Progression du formulaire' : 'Form progress'}>
+                <div className="form-progress-head flex items-center justify-between gap-2.5 text-[10px] font-bold uppercase tracking-[.03em] text-muted"><span>{language === 'fr' ? 'Progression' : 'Progress'}</span><strong className="text-[11px] text-ink">{feedbackProgressPct}%</strong></div>
+                <div className="form-progress-track h-[7px] overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={feedbackProgressPct}><span style={{ width: `${feedbackProgressPct}%` }} /></div>
               </div>
-              <fieldset className="feedback-rating-field">
-                <legend>{c('feedbackRatingLabel')}</legend>
-                <div className="feedback-stars" role="radiogroup" aria-label={c('feedbackRatingLabel')} onMouseLeave={() => setFeedbackHover(0)}>
+              <fieldset className="feedback-rating-field m-0 min-w-0 border-0 p-0">
+                <legend className="mb-2.5 text-[10px] font-bold uppercase tracking-[.04em] text-ink">{c('feedbackRatingLabel')}</legend>
+                <div className="feedback-stars flex flex-wrap gap-1" role="radiogroup" aria-label={c('feedbackRatingLabel')} onMouseLeave={() => setFeedbackHover(0)}>
                   {[1, 2, 3, 4, 5].map((value) => {
                     const active = value <= (feedbackHover || feedbackRating)
                     return (
@@ -1074,20 +1055,20 @@ function App() {
                     )
                   })}
                 </div>
-                <p className="feedback-rating-hint">{feedbackRating > 0 ? `${feedbackRating}/5` : c('feedbackRatingHint')}</p>
+                <p className="feedback-rating-hint mt-2 min-h-4 text-[11px] leading-snug text-muted">{feedbackRating > 0 ? `${feedbackRating}/5` : c('feedbackRatingHint')}</p>
               </fieldset>
-              <label className="form-field"><span>{c('feedbackNameLabel')}</span><input autoComplete="name" value={feedbackName} onChange={(event) => { setFeedbackName(event.target.value); setFeedbackStatus('') }} placeholder={c('feedbackNamePlaceholder')} /><small className="field-hint">{feedbackName.trim() ? (language === 'fr' ? 'Nom ajouté.' : 'Name added.') : (language === 'fr' ? 'Optionnel.' : 'Optional.')}</small></label>
-              <label className="form-field"><span>{c('feedbackMessageLabel')}</span><textarea required rows="4" value={feedbackMessage} onChange={(event) => { setFeedbackMessage(event.target.value); setFeedbackStatus('') }} placeholder={c('feedbackMessagePlaceholder')} /><small className="field-hint">{feedbackMessage.trim() ? `${feedbackMessage.trim().length} ${language === 'fr' ? 'caractères' : 'characters'}` : (language === 'fr' ? 'Écrivez votre avis.' : 'Write your feedback.')}</small></label>
-              {feedbackStatus && <p className={`feedback-status${feedbackSent ? ' is-success' : ''}`} role="status" aria-live="polite">{feedbackStatus}</p>}
-              <button className={`button button-primary${feedbackSent ? ' is-success' : ''}`} type="submit">{feedbackSent ? <Check size={18} /> : <WhatsAppIcon size={18} />}{feedbackSent ? (language === 'fr' ? 'Envoyé' : 'Sent') : c('feedbackSend')}</button>
+              <label className="form-field flex min-w-0 flex-col gap-[7px] text-[11px] font-semibold text-ink"><span>{c('feedbackNameLabel')}</span><input className="min-h-[46px] w-full rounded-md border border-line bg-paper px-3 text-xs text-ink outline-none transition focus:border-action focus:ring-2 focus:ring-action/20" autoComplete="name" value={feedbackName} onChange={(event) => { setFeedbackName(event.target.value); setFeedbackStatus('') }} placeholder={c('feedbackNamePlaceholder')} /><small className="field-hint">{feedbackName.trim() ? (language === 'fr' ? 'Nom ajouté.' : 'Name added.') : (language === 'fr' ? 'Optionnel.' : 'Optional.')}</small></label>
+              <label className="form-field flex min-w-0 flex-col gap-[7px] text-[11px] font-semibold text-ink"><span>{c('feedbackMessageLabel')}</span><textarea className="min-h-28 w-full resize-y rounded-md border border-line bg-paper px-3 py-3 text-xs text-ink outline-none transition focus:border-action focus:ring-2 focus:ring-action/20" required rows="4" value={feedbackMessage} onChange={(event) => { setFeedbackMessage(event.target.value); setFeedbackStatus('') }} placeholder={c('feedbackMessagePlaceholder')} /><small className="field-hint">{feedbackMessage.trim() ? `${feedbackMessage.trim().length} ${language === 'fr' ? 'caractères' : 'characters'}` : (language === 'fr' ? 'Écrivez votre avis.' : 'Write your feedback.')}</small></label>
+              {feedbackStatus && <p className={`feedback-status col-auto text-[11px] leading-normal ${feedbackSent ? 'is-success font-semibold text-green' : 'text-action dark:text-[#ff9a5b]'}`} role="status" aria-live="polite">{feedbackStatus}</p>}
+              <button className={`button button-primary justify-self-start${feedbackSent ? ' is-success' : ''}`} type="submit">{feedbackSent ? <Check size={18} /> : <WhatsAppIcon size={18} />}{feedbackSent ? (language === 'fr' ? 'Envoyé' : 'Sent') : c('feedbackSend')}</button>
             </form>
           </div>
         </section>
         <DitherTransition />
 
-        <section className="contact-section" id="contact" aria-labelledby="contact-title">
-          <div className="site-wrap contact-layout">
-            <div className="contact-intro">
+        <section className="contact-section bg-surface-2 py-14 lg:py-[81px] lg:pb-[87px]" id="contact" aria-labelledby="contact-title">
+          <div className="site-wrap contact-layout grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,.9fr)_minmax(360px,1.1fr)] lg:gap-[60px]">
+            <div className="contact-intro min-w-0">
               <p className="eyebrow">{c('contactKicker')}</p>
               <h2 id="contact-title">{c('contactTitle')}</h2>
               <p>{c('contactBody')}</p>
@@ -1102,7 +1083,7 @@ function App() {
               </div>
               <p className="service-area"><MapPin size={16} />{c('serviceArea')}</p>
             </div>
-            <form className="contact-form" onSubmit={(event) => { setContactSent(true); setContactStatus(language === 'fr' ? 'Message prêt dans WhatsApp.' : 'Message ready in WhatsApp.'); sendContact(event); window.setTimeout(() => setContactSent(false), 2200) }}>
+            <form className="contact-form grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-soft sm:p-6" onSubmit={(event) => { setContactSent(true); setContactStatus(language === 'fr' ? 'Message prêt dans WhatsApp.' : 'Message ready in WhatsApp.'); sendContact(event); window.setTimeout(() => setContactSent(false), 2200) }}>
               <div className="form-progress" aria-label={language === 'fr' ? 'Progression du formulaire' : 'Form progress'}>
                 <div className="form-progress-head"><span>{language === 'fr' ? 'Progression' : 'Progress'}</span><strong>{contactProgressPct}%</strong></div>
                 <div className="form-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={contactProgressPct}><span style={{ width: `${contactProgressPct}%` }} /></div>
@@ -1117,15 +1098,15 @@ function App() {
         </section>
       </main>
 
-      <section className="footer-quote-band" aria-labelledby="footer-quote-title">
-        <div className="site-wrap footer-quote-inner">
+      <section className="footer-quote-band border-t-[3px] border-orange bg-[#252b2e] py-6 text-[#f4f5f3] sm:py-[30px]" aria-labelledby="footer-quote-title">
+        <div className="site-wrap footer-quote-inner grid grid-cols-1 gap-[18px] md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-[30px]">
           <div><p className="footer-quote-kicker">{c('requestQuote')}</p><h2 id="footer-quote-title">{c('footerQuoteTitle')}</h2><p>{c('footerQuoteBody')}</p></div>
           <div className="footer-quote-actions"><a className="footer-cta-primary" href={whatsappLink(c('footerQuoteMessage'))} onClick={() => trackEvent('whatsapp_click', { source: 'footer_band' })} target="_blank" rel="noreferrer"><WhatsAppIcon size={18} />{c('footerQuoteButton')}</a><a className="footer-cta-secondary" href={'tel:+' + whatsappPhoneNumber}><Phone size={18} />{c('footerCallButton')}</a></div>
         </div>
       </section>
 
-      <footer className="site-footer" ref={footerRef}>
-        <div className="site-wrap footer-main">
+      <footer className="site-footer bg-[#171c1e] pt-8 text-[#e5e9e8] sm:pt-10" ref={footerRef}>
+        <div className="site-wrap footer-main grid grid-cols-1 gap-6 pb-6 md:grid-cols-2 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,.74fr)_minmax(0,.92fr)_minmax(0,1fr)] lg:gap-8 lg:pb-[31px]">
           <div className="footer-brand">
             <a className="footer-logo-link" href={`${basePath}#home`} aria-label="MEKABRICKS home" onClick={(event) => { event.preventDefault(); navigateTo('home') }}>
               <img src={logo} alt="" width="120" height="88" />
@@ -1148,8 +1129,8 @@ function App() {
 
           <nav className="footer-products" aria-label={c('footerProducts')}><h3>{c('footerProducts')}</h3>
             {[
-              ['foundation', 'categoryFoundation'], ['building', 'categoryBuilding'], ['floor-decking', 'footerFloorBlocks'], ['floor-decking', 'footerDeckingBlocks'], ['paving', 'categoryPaving'], [null, 'footerCementOther'],
-            ].map(([id, key]) => <a key={key} href={`${basePath}#products${id ? `/${id}` : ''}`} onClick={(event) => { event.preventDefault(); if (id) openCategory(id); else navigateTo('products') }}>{c(key)}</a>)}
+              ['foundation', 'categoryFoundation'], ['building', 'categoryBuilding'], ['floor-decking', 'footerFloorBlocks'], ['floor-decking', 'footerDeckingBlocks'], ['paving', 'categoryPaving'], ['cement', 'categoryCement'],
+            ].map(([id, key]) => <a key={key} href={`${basePath}#products/${id}`} onClick={(event) => { event.preventDefault(); openCategory(id) }}>{c(key)}</a>)}
           </nav>
 
           <div className="footer-contact"><h3>{c('footerContactLocation')}</h3>
@@ -1158,10 +1139,10 @@ function App() {
             <a href={whatsappLink(language === 'fr' ? 'Bonjour MEKABRICKS.' : 'Hello MEKABRICKS.')} onClick={() => trackEvent('whatsapp_click', { source: 'footer_contact' })} target="_blank" rel="noreferrer"><WhatsAppIcon size={17} />WhatsApp</a>
             <span><MapPin size={17} />{c('footerYaounde')}</span>
             <span className="footer-serving"><MapPin size={17} />{c('footerServingDouala')}</span>
-            {googleMapsUrl ? <a href={googleMapsUrl} target="_blank" rel="noreferrer"><MapPin size={17} />{c('footerDirections')}</a> : <a href={`${basePath}#location`} onClick={(event) => { event.preventDefault(); navigateTo('location') }}><MapPin size={17} />{c('footerDirections')}</a>}
+            <a href={googleMapsUrl} target="_blank" rel="noreferrer"><MapPin size={17} />{c('footerDirections')}</a>
           </div>
         </div>
-        <div className="site-wrap footer-bottom">
+        <div className="site-wrap footer-bottom flex min-h-[55px] flex-col items-start justify-between gap-2.5 border-t border-white/15 py-2.5 text-[11px] text-[#bec5c5] sm:flex-row sm:items-center">
           <span>&copy; {new Date().getFullYear()} MEKABRICKS. {c('footerRights')}</span>
           <div className="footer-legal">
             <button type="button" onClick={() => openLegal('privacy')}>{c('privacyPolicy')}</button>
@@ -1237,20 +1218,6 @@ function SectionSkeleton({ label = '' }) {
   </div>
 }
 
-function MapSkeleton({ label = '' }) {
-  return <div className="map-skeleton" aria-hidden="true">
-    <div className="map-skeleton-top">
-      <span className="skeleton-line skeleton-line-kicker" />
-      <span className="skeleton-line skeleton-line-title" />
-      {label ? <span className="skeleton-line skeleton-line-label">{label}</span> : null}
-    </div>
-    <div className="map-skeleton-canvas">
-      <div className="map-skeleton-grid" />
-      <div className="map-skeleton-pin" />
-    </div>
-  </div>
-}
-
 function DeferredMount({ rootMargin = '400px 0px', placeholder, children }) {
   const ref = useRef(null)
   const [show, setShow] = useState(false)
@@ -1299,11 +1266,11 @@ function LanguageSwitch({ language, setLanguage, c }) {
 }
 
 function SectionHeading({ kicker, title, description, headingId }) {
-  return <div className="section-heading"><div><p className="eyebrow">{kicker}</p><h2 id={headingId}>{title}</h2></div>{description && <p>{description}</p>}</div>
+  return <div className="section-heading mb-8 grid grid-cols-1 items-end gap-2.5 md:grid-cols-[1fr_minmax(260px,.7fr)] md:gap-10"><div><p className="eyebrow">{kicker}</p><h2 id={headingId} className="max-w-[680px] font-display text-4xl font-semibold leading-[.98] tracking-[-.01em] text-ink sm:text-5xl lg:text-[clamp(38px,4.3vw,56px)]">{title}</h2></div>{description && <p className="m-0 mb-1 max-w-[500px] text-xs leading-[1.75] text-muted sm:text-[13px]">{description}</p>}</div>
 }
 
 function CategoryCard({ product, index, name, c, saved, onToggleSaved, onBrowse }) {
-  return <article className="category-card">
+  return <article className="category-card group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-line bg-surface shadow-none transition duration-200 hover:-translate-y-1 hover:shadow-soft">
     <button
       aria-label={`${saved ? c('removeSaved') : c('saveCategory')}: ${name}`}
       aria-pressed={saved}
@@ -1314,15 +1281,15 @@ function CategoryCard({ product, index, name, c, saved, onToggleSaved, onBrowse 
     >
       <Bookmark aria-hidden="true" fill={saved ? 'currentColor' : 'none'} size={17} />
     </button>
-    <button type="button" className="category-image-button" onClick={onBrowse} aria-label={`${c('browse')}: ${name}`}>
+    <button type="button" className="category-image-button relative block aspect-[4/3] w-full overflow-hidden border-0 bg-surface-3 p-0 text-left" onClick={onBrowse} aria-label={`${c('browse')}: ${name}`}>
       <ImageWithFallback src={product.image} imageData={product.imageData} sizes="(max-width: 420px) 92vw, (max-width: 720px) 46vw, (max-width: 1150px) 31vw, 410px" alt={`${name} · ${c('imagesNote')}`} unavailableLabel={product.items.length ? c('imageUnavailable') : c('noReferencePhotos')} style={{ viewTransitionName: `product-image-${product.id}` }} />
       <span className="category-index">0{index + 1}</span>
       <span className="category-image-action">{c('browse')} <ArrowRight size={15} /></span>
     </button>
-    <div className="category-card-copy"><div><h3>{name}</h3>{product.items.length
+    <div className="category-card-copy p-3 sm:p-[17px]"><div><h3 className="m-0 font-display text-xl font-semibold leading-[.98] text-ink sm:text-[25px]">{name}</h3>{product.items.length
       ? <p className="category-hook">{c(materialCaptionKey(product.id, 0))}{' '}<span>{product.items.length} {c('referencePhotos')} · {c('detailsToConfirm')}</span></p>
       : <p>{c('noReferencePhotos')}</p>}</div>
-      <div className="category-card-actions"><button className="text-action" type="button" onClick={onBrowse}>{c('seeMore')} <ArrowRight size={15} /></button></div>
+      <div className="category-card-actions mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5"><button className="text-action inline-flex min-h-10 items-center gap-2 border-0 bg-transparent text-[11px] font-bold text-action dark:text-[#ff9a5b]" type="button" onClick={onBrowse}>{c('seeMore')} <ArrowRight size={15} /></button></div>
     </div>
   </article>
 }
@@ -1331,11 +1298,11 @@ function CategoryDetail({ product, detail, name, c, language, headingRef, onBack
   const [quantities, setQuantities] = useState({})
   useEffect(() => setQuantities({}), [product?.id])
   if (!product) return <div className="empty-state"><Blocks size={24} /><p>{c('detailsToConfirm')}</p><button type="button" className="button button-secondary" onClick={onBack}>{c('backToCategories')}</button></div>
-  return <div className="category-detail">
+  return <div className="category-detail py-1 pb-1.5">
     <button className="back-link" type="button" onClick={onBack}><ArrowLeft size={16} />{c('backToCategories')}</button>
     <div className="category-detail-heading"><div><p className="eyebrow">{c('rangeKicker')}</p><h2 ref={headingRef} tabIndex="-1">{name}</h2><p>{c('categoryIntro')}</p></div><span className="detail-count"><ShoppingBasket size={17} />{quoteCount} {c('quoteItems')}</span></div>
 
-    {detail && <div className="category-overview">
+    {detail && <div className="category-overview mb-5 grid grid-cols-1 gap-5 rounded-[10px] border border-line bg-surface p-4 sm:p-[22px] lg:grid-cols-[minmax(0,1.12fr)_minmax(260px,.88fr)] lg:gap-6">
       <div className="category-overview-copy">
         <p className="eyebrow">{c('productOverview')}</p>
         <h3>{detail.tagline}</h3>
@@ -1351,11 +1318,11 @@ function CategoryDetail({ product, detail, name, c, language, headingRef, onBack
       </dl>
     </div>}
 
-    {product.items.length ? <div className="variation-grid">{product.items.map((item, index) => {
+    {product.items.length ? <div className="variation-grid grid grid-cols-1 gap-3.5 min-[421px]:grid-cols-2 lg:grid-cols-3 lg:gap-3.5">{product.items.map((item, index) => {
       const itemName = item.labelKey ? c(item.labelKey) : (item.size || `${c('referencePhoto')} ${index + 1}`)
       const description = c(materialCaptionKey(product.id, index))
       const quantity = quantities[item.id] || 1
-      return <article className="variation-card" key={item.id}>
+      return <article className="variation-card group relative isolate min-w-0 overflow-hidden rounded-[9px] border border-line bg-surface transition duration-200 hover:-translate-y-1 hover:shadow-soft" key={item.id}>
         <div className="variation-image"><ImageWithFallback src={item.image} imageData={item.imageData} sizes="(max-width: 420px) 92vw, (max-width: 720px) 46vw, (max-width: 1150px) 31vw, 410px" alt={`${name} · ${itemName} · ${description}`} unavailableLabel={c('imageUnavailable')} style={index === 0 && item.image === product.image ? { viewTransitionName: `product-image-${product.id}` } : undefined} /><span>{c('detailsToConfirm')}</span></div>
         <div className="variation-copy"><p className="eyebrow">{name}</p><h3>{itemName}</h3><p className="variation-hint">{description}</p>
           {product.id === 'cement' && <div className="cement-specs"><div><span>{c('cementType')}</span><b>{c('detailsToConfirm')}</b></div><div><span>{c('bagWeight')}</span><b>{c('detailsToConfirm')}</b></div></div>}
@@ -1379,7 +1346,7 @@ function NumberField({ label, value, setValue, unit, min, step }) {
 }
 
 function ProcessStep({ icon, title, detail }) {
-  return <div className="process-step"><span className="process-icon">{icon}</span><div><h3>{title}</h3><p>{detail}</p></div></div>
+  return <div className="process-step flex items-start gap-3 border-t border-line pt-3"><span className="process-icon grid h-9 w-9 flex-none place-items-center rounded-md bg-surface-2 text-action">{icon}</span><div><h3 className="mb-1 mt-0 font-display text-xl font-semibold leading-none text-ink">{title}</h3><p className="m-0 text-[10px] leading-[1.55] text-muted">{detail}</p></div></div>
 }
 
 function useRollingNumber(value) {
