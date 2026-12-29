@@ -46,7 +46,6 @@ import { legalCopy } from './data/legalCopy.js'
 import { productDetail } from './data/productDetails.js'
 import uiCopy from './data/uiCopy.js'
 import ImageWithFallback from './components/ui/ImageWithFallback.jsx'
-import GlassFolder from './components/ui/glass-folder-cards.jsx'
 import DitherTransition from './components/ui/DitherTransition.jsx'
 const LocationMap = lazy(() => import('./components/LocationMap.jsx'))
 const VideoSection = lazy(() => import('./components/VideoSection.jsx'))
@@ -1304,12 +1303,7 @@ function SectionHeading({ kicker, title, description, headingId }) {
 }
 
 function CategoryCard({ product, index, name, c, saved, onToggleSaved, onBrowse }) {
-  const files = (product.items || []).slice(0, 6).map((item, i) => ({
-    name: item.labelKey ? c(item.labelKey) : (item.size || `${c('referencePhoto')} ${i + 1}`),
-    meta: c(materialCaptionKey(product.id, i) || 'referencePhoto'),
-    image: item.image,
-  }))
-  return <article className="category-card category-card-folder">
+  return <article className="category-card">
     <button
       aria-label={`${saved ? c('removeSaved') : c('saveCategory')}: ${name}`}
       aria-pressed={saved}
@@ -1320,31 +1314,11 @@ function CategoryCard({ product, index, name, c, saved, onToggleSaved, onBrowse 
     >
       <Bookmark aria-hidden="true" fill={saved ? 'currentColor' : 'none'} size={17} />
     </button>
-    <div className="category-folder-wrap">
-      <GlassFolder
-        label={name}
-        meta={`${product.items.length} ${c('referencePhotos')}`}
-        image={product.image}
-        art="none"
-        action="more"
-        width={320}
-        appear={false}
-        seed={index + 2}
-        files={files.length ? files : [{ name: c('noReferencePhotos'), meta: c('detailsToConfirm') }]}
-        menu={[
-          { label: c('seeMore'), onSelect: onBrowse },
-          { label: saved ? c('removeSaved') : c('saveCategory'), onSelect: onToggleSaved },
-        ]}
-        onFileSelect={() => onBrowse()}
-      />
-      <div className="folder-open-hint" aria-hidden="true">
-        <span className="folder-open-hint-text">{c('clickHereToOpen')}</span>
-        <svg className="folder-open-hint-arrow" viewBox="0 0 56 64" width="56" height="64" fill="none">
-          <path d="M10 8C18 10 30 18 40 34C45 43 47 52 48 58" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"/>
-          <path d="M39 54L48 59L53 49" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </div>
-    </div>
+    <button type="button" className="category-image-button" onClick={onBrowse} aria-label={`${c('browse')}: ${name}`}>
+      <ImageWithFallback src={product.image} imageData={product.imageData} sizes="(max-width: 420px) 92vw, (max-width: 720px) 46vw, (max-width: 1150px) 31vw, 410px" alt={`${name} · ${c('imagesNote')}`} unavailableLabel={product.items.length ? c('imageUnavailable') : c('noReferencePhotos')} style={{ viewTransitionName: `product-image-${product.id}` }} />
+      <span className="category-index">0{index + 1}</span>
+      <span className="category-image-action">{c('browse')} <ArrowRight size={15} /></span>
+    </button>
     <div className="category-card-copy"><div><h3>{name}</h3>{product.items.length
       ? <p className="category-hook">{c(materialCaptionKey(product.id, 0))}{' '}<span>{product.items.length} {c('referencePhotos')} · {c('detailsToConfirm')}</span></p>
       : <p>{c('noReferencePhotos')}</p>}</div>

@@ -102,14 +102,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .section-heading>p{max-width:500px;margin:0 0 4px;color:var(--muted);font-size:13px;line-height:1.75}
 .category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .category-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:border-color 180ms ease,transform 180ms ease}
-.category-card-folder{overflow:visible}
-.category-folder-wrap{position:relative;display:flex;justify-content:center;padding:14px 10px 0;overflow:visible;width:fit-content;max-width:100%;margin-inline:auto}
-.category-folder-wrap .gf-root{max-width:100%}
-.folder-open-hint{position:absolute;right:10px;bottom:86px;z-index:30;display:flex;align-items:flex-start;gap:0;color:var(--orange);pointer-events:none;max-width:190px;transition:opacity .25s ease}
-.category-folder-wrap:has(.gf-root[data-open]) .folder-open-hint,.category-folder-wrap:has(.gf-menu[data-open]) .folder-open-hint{opacity:0}
-.folder-open-hint-text{font:700 11px/1.2 var(--display);letter-spacing:.01em;background:color-mix(in srgb,var(--paper) 94%, white);border:1px solid color-mix(in srgb,var(--orange) 28%, var(--line));padding:7px 10px;border-radius:10px;box-shadow:0 8px 18px rgba(0,0,0,.08);transform:rotate(-4deg);white-space:nowrap}
-.folder-open-hint-arrow{flex:0 0 auto;margin-top:16px;margin-left:-6px;color:var(--orange);filter:drop-shadow(0 4px 8px rgba(0,0,0,.12));animation:folderHintPoint 1.1s ease-in-out infinite;transform-origin:20% 15%}
-@keyframes folderHintPoint{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(5px,9px) rotate(3deg)}}
 .category-card:hover{border-color:#b2b6b6;transform:translateY(-2px)}
 .category-image-button{position:relative;width:100%;display:block;aspect-ratio:4/3;overflow:hidden;padding:0;border:0;background:var(--surface-3);text-align:left}
 .category-image-button img{width:100%;height:100%;object-fit:cover;transition:transform 320ms ease}
