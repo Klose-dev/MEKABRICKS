@@ -23,4 +23,4 @@ Copy `.env.example` to `.env` (or set environment variables in the hosting dashb
 - `VITE_SITE_URL` — confirmed production URL, used to generate `dist/sitemap.xml` and the `Sitemap:` line in `dist/robots.txt`.
 - `VITE_GA_MEASUREMENT_ID` — optional Google Analytics 4 measurement ID. If empty, analytics and the consent banner stay disabled.
 
-No address, opening hours, email, social links, prices or detailed product specifications have been invented. The site states that these details are confirmed on request until MEKABRICKS supplies them.
+No address, opening hours, social links, prices or detailed product specifications have been invented. The site states that these details are confirmed on request until MEKABRICKS supplies them.

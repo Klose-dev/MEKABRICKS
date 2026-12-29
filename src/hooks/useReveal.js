@@ -1,45 +1,76 @@
 import { useEffect } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-const TARGETS = '.section-heading, .intro-grid > div, .about-photo, .about-copy, .process-step, .category-card, .variation-card, .quote-panel, .gallery-tile, .calculator-layout > *, .location-copy, .map-live-wrap, .faq-card, .contact-intro, .contact-form, .footer-quote-inner > *, .footer-main > *'
+gsap.registerPlugin(ScrollTrigger)
 
-/** Reveals content once as it scrolls into view, including cards rendered later. */
+const TARGETS = '.section-heading, .intro-grid > div, .about-photo, .about-copy, .process-step, .category-card, .variation-card, .quote-panel, .gallery-tile, .video-card, .calculator-layout > *, .location-copy, .map-live-wrap, .faq-card, .feedback-intro, .feedback-form, .feedback-score, .contact-intro, .contact-form, .footer-quote-inner > *, .footer-main > *'
+const SECTION_TARGETS = '.intro-section, .about-section, .catalog-section, .gallery-section, .video-section, .calculator-section, .location-section, .faq-section, .feedback-section, .contact-section, .footer-quote-band'
+
+/** Cinematic scroll reveals inspired by dithering/scroll hero transitions. */
 export function useReveal() {
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return undefined
+    if (typeof window === 'undefined') return undefined
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
 
-    const seen = new WeakSet()
-    const observer = new IntersectionObserver((entries) => {
-      entries.filter((entry) => entry.isIntersecting).forEach(({ target }, order) => {
-        observer.unobserve(target)
-        // Web Animations leaves no classes behind, so hover styles keep working.
-        target.style.opacity = ''
-        target.animate(
-          [{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }],
-          { duration: 420, delay: Math.min(order, 3) * 55, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' },
+    const ctx = gsap.context(() => {
+      // Section-to-section cinematic entrance.
+      gsap.utils.toArray(SECTION_TARGETS).forEach((section) => {
+        if (section.dataset.revealBound === '1') return
+        section.dataset.revealBound = '1'
+        gsap.fromTo(
+          section,
+          { autoAlpha: 0.72, y: 48, scale: 0.985, filter: 'blur(10px)' },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            filter: 'blur(0px)',
+            ease: 'power3.out',
+            duration: 1,
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 88%',
+              end: 'top 35%',
+              scrub: 0.8,
+            },
+          },
         )
       })
-    }, { threshold: 0.12 })
 
-    let scanFrame = 0
-    const scan = () => {
-      cancelAnimationFrame(scanFrame)
-      scanFrame = requestAnimationFrame(() => document.querySelectorAll(TARGETS).forEach((element) => {
-        if (seen.has(element)) return
-        seen.add(element)
-        element.style.opacity = '0'
-        observer.observe(element)
-      }))
-    }
+      // Inner elements reveal with stagger as sections come in.
+      const seen = new WeakSet()
+      const revealElements = () => {
+        document.querySelectorAll(TARGETS).forEach((element) => {
+          if (seen.has(element)) return
+          seen.add(element)
+          gsap.fromTo(
+            element,
+            { autoAlpha: 0, y: 34, scale: 0.985, filter: 'blur(8px)' },
+            {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              filter: 'blur(0px)',
+              duration: 0.9,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: element,
+                start: 'top 90%',
+                toggleActions: 'play none none reverse',
+              },
+            },
+          )
+        })
+      }
 
-    scan()
-    const mutations = new MutationObserver(scan)
-    mutations.observe(document.body, { childList: true, subtree: true })
+      revealElements()
+      const mutations = new MutationObserver(revealElements)
+      mutations.observe(document.body, { childList: true, subtree: true })
 
-    return () => {
-      observer.disconnect()
-      mutations.disconnect()
-      cancelAnimationFrame(scanFrame)
-      document.querySelectorAll(TARGETS).forEach((element) => { element.style.opacity = '' })
-    }
+      return () => mutations.disconnect()
+    })
+
+    return () => ctx.revert()
   }, [])
 }

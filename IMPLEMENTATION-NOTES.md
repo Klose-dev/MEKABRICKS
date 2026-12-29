@@ -53,16 +53,24 @@ npm run dev
 ## Business data still to confirm
 
 - Exact street address and opening hours (`business = { address: '', hours: '' }` in `src/data/content.js`), plus a map pin / Google Business Profile.
-- Email address and official Facebook/Instagram/LinkedIn links.
+- Official Facebook/Instagram/LinkedIn/TikTok links (the business email `Couragemenumeka@gmail.com` is configured).
 - Real customer testimonials and permissioned project photos (none have been invented).
 - Confirmed prices, stock levels, block face sizes, cement bag weights and delivery charges/times.
 - Production domain (`VITE_SITE_URL`) and analytics ID (`VITE_GA_MEASUREMENT_ID`).
 
 ## Gallery and location
 
-- The gallery filters supplied reference photos and opens a keyboard and touch friendly image viewer.
+- The gallery filters supplied reference photos and opens a keyboard and touch friendly image viewer with neutral captions showing the category and reference number.
+- The "Our materials / Choose a product category" cards carry bilingual, attention-grabbing descriptions based on block type (foundation, building, floor decking, paving or cement) that highlight MEKABRICKS vibrated blocks. The first category card shows its lead description above the reference count, and each sub-image inside a category detail gets its own rotating description in the card copy and image alt text. Copy lives in `src/data/uiCopy.js` (`material*` keys) with rotation in `src/data/content.js` (`materialCaptionKey`). `npm run check` verifies every description exists in EN/FR, mentions vibrated blocks, and contains no dash used to join words.
 - No business address is configured in `src/data/content.js`. The map section shows an unconfirmed-location state and keeps Google Maps and directions disabled until the business confirms an address.
 - Current-location permission is requested only after the visitor uses that control.
+
+## Videos
+
+- Supplied MP4 files live in `public/videos/` and are listed in `src/data/videos.js`.
+- `npm run posters:videos` generates lightweight WebP poster thumbnails in `public/videos/posters/` from existing supplied photos (no `ffmpeg` required); update `src/data/videos.js` when adding or renaming videos.
+- The `#videos` section (`src/components/VideoSection.jsx`) shows a two-column card grid with poster + Play button. Nothing loads until the visitor taps Play, then the native `<video>` player opens with controls and sound. Captions are placeholders until MEKABRICKS confirms titles/descriptions.
+- `npm run check` validates that every video, poster and bilingual title exists.
 
 ## Contact and assets
 

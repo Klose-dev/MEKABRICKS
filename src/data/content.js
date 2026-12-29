@@ -23,6 +23,10 @@ export const whatsappPhoneNumber = '237658622178'
 export const phoneDisplay = '+237 658 622 178'
 
 const photoFiles = {
+  foundation: [
+    'WhatsApp Image 2026-12-28 at 04.12.58.jpeg', 'WhatsApp Image 2026-12-28 at 04.12.58 (1).jpeg',
+    'WhatsApp Image 2026-12-28 at 04.27.07.jpeg',
+  ],
   building: [
     'WhatsApp Image 2026-12-26 at 23.35.45 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.46 (1).jpeg',
     'WhatsApp Image 2026-12-26 at 23.35.46 (2).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.46.jpeg',
@@ -30,17 +34,18 @@ const photoFiles = {
     'WhatsApp Image 2026-12-26 at 23.35.48 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.48 (2).jpeg',
     'WhatsApp Image 2026-12-26 at 23.35.48 (3).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.48.jpeg',
     'WhatsApp Image 2026-12-26 at 23.35.49 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.49 (2).jpeg',
-    'WhatsApp Image 2026-12-26 at 23.35.49 (3).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.49 (4).jpeg',
-    'WhatsApp Image 2026-12-26 at 23.35.49.jpeg', 'WhatsApp Image 2026-12-26 at 23.35.50.jpeg',
-    'WhatsApp Image 2026-12-26 at 23.59.15.jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.49 (4).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.49.jpeg',
+    'WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'WhatsApp Image 2026-12-26 at 23.59.15.jpeg',
+    'WhatsApp Image 2026-12-28 at 04.25.20.jpeg', 'WhatsApp Image 2026-12-28 at 04.25.21.jpeg',
+    'vibrated block 2.jpeg', 'vibrated blocks 1.jpeg',
   ],
   decking: [
     'dacking.jpeg',
     'WhatsApp Image 2026-12-27 at 00.24.38.jpeg', 'WhatsApp Image 2026-12-27 at 00.24.39.jpeg',
-    'WhatsApp Image 2026-12-27 at 00.24.40.jpeg', 'WhatsApp Image 2026-12-27 at 00.24.41.jpeg',
+    'WhatsApp Image 2026-12-27 at 00.24.40.jpeg',
     'WhatsApp Image 2026-12-27 at 00.24.41 (1).jpeg', 'WhatsApp Image 2026-12-27 at 00.24.41 (2).jpeg',
     'WhatsApp Image 2026-12-27 at 00.24.41 (3).jpeg', 'WhatsApp Image 2026-12-27 at 00.24.42.jpeg',
-    'WhatsApp Image 2026-12-27 at 00.24.42 (1).jpeg',
+    'WhatsApp Image 2026-12-27 at 00.24.42 (1).jpeg', 'vibrated.44.jpeg',
   ],
   cement: [
     'WhatsApp Image 2026-12-26 at 23.59.06.jpeg', 'WhatsApp Image 2026-12-26 at 23.59.07 (1).jpeg',
@@ -52,6 +57,7 @@ const photoFiles = {
     'WhatsApp Image 2026-12-26 at 23.59.09.jpeg',
   ],
   paving: [
+    'paving-blocks-main.png',
     'WhatsApp Image 2026-12-26 at 23.35.30 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.30 (2).jpeg',
     'WhatsApp Image 2026-12-26 at 23.35.30.jpeg', 'WhatsApp Image 2026-12-26 at 23.35.31.jpeg',
     'WhatsApp Image 2026-12-26 at 23.35.32.jpeg', 'WhatsApp Image 2026-12-26 at 23.35.33 (1).jpeg',
@@ -60,12 +66,19 @@ const photoFiles = {
     'WhatsApp Image 2026-12-26 at 23.35.34 (4).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.34.jpeg',
     'WhatsApp Image 2026-12-26 at 23.35.35 (1).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.35 (2).jpeg',
     'WhatsApp Image 2026-12-26 at 23.35.35 (3).jpeg', 'WhatsApp Image 2026-12-26 at 23.35.35.jpeg',
+    'WhatsApp Image 2026-12-28 at 04.55.56.jpeg', 'WhatsApp Image 2026-12-28 at 04.56.00.jpeg',
+    'WhatsApp Image 2026-12-28 at 04.56.01 (1).jpeg', 'WhatsApp Image 2026-12-28 at 04.56.01.jpeg',
+    'WhatsApp Image 2026-12-28 at 04.56.02.jpeg', 'WhatsApp Image 2026-12-28 at 04.56.03 (1).jpeg',
+    'WhatsApp Image 2026-12-28 at 04.56.03.jpeg', 'WhatsApp Image 2026-12-28 at 04.56.04 (1).jpeg',
+    'WhatsApp Image 2026-12-28 at 04.56.04 (2).jpeg', 'WhatsApp Image 2026-12-28 at 04.56.04.jpeg',
+    'WhatsApp Image 2026-12-28 at 04.56.05 (1).jpeg', 'WhatsApp Image 2026-12-28 at 04.56.05 (2).jpeg',
+    'WhatsApp Image 2026-12-28 at 04.56.05.jpeg',
   ],
 }
 
 const catalogue = [
-  { id: 'foundation', name: 'Foundation blocks', folder: null, files: [] },
-  { id: 'building', name: 'Building blocks', folder: 'Bilding Blocks', files: photoFiles.building },
+  { id: 'foundation', name: 'Foundation blocks', folder: 'foundation blocks', files: photoFiles.foundation },
+  { id: 'building', name: 'Building blocks', folder: 'Building Blocks', files: photoFiles.building },
   { id: 'floor-decking', name: 'Floor decking blocks', folder: 'Floor decking blocks', files: photoFiles.decking, mainImage: 'dacking.jpeg' },
   { id: 'paving', name: 'Paving blocks', folder: 'Paving Blocks', files: photoFiles.paving, mainImage: 'paving-blocks-main.png' },
   { id: 'cement', name: 'Cement', folder: 'cement', files: photoFiles.cement },
@@ -94,14 +107,14 @@ export const products = catalogue.map(({ id, name, folder, files, mainImage }) =
   }
 })
 
-const aboutPhoto = responsiveImage('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks')
+const aboutPhoto = responsiveImage('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Building Blocks')
 export const photos = {
-  about: image('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks'),
+  about: image('WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Building Blocks'),
   aboutData: aboutPhoto,
 }
 
 const heroFiles = [
-  ['WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Bilding Blocks'],
+  ['WhatsApp Image 2026-12-26 at 23.35.50.jpeg', 'Building Blocks'],
   ['WhatsApp Image 2026-12-26 at 23.35.35.jpeg', 'Paving Blocks'],
   ['WhatsApp Image 2026-12-26 at 23.59.08.jpeg', 'cement'],
 ]
@@ -111,7 +124,13 @@ export const heroSlides = heroFiles.map(([file, folder]) => image(file, folder))
 export const logo = assetUrl('mekabricks-logo.png')
 
 // Fill these in only after the business confirms the destination.
-export const business = { address: '', hours: '' }
+export const business = {
+  address: '',
+  hours: '',
+  email: 'Couragemenumeka@gmail.com',
+  instagram: '',
+  tiktok: 'https://www.tiktok.com/@mekabricks?_r=1&_t=ZP-9CZs4JjXfrz',
+}
 
 export const benefits = [
   { icon: ShieldCheck, title: 'Made to last', text: 'Quality materials for a stronger, more dependable build.' },
@@ -119,6 +138,21 @@ export const benefits = [
   { icon: PackageCheck, title: 'Ready when you are', text: 'Clear quotes and dependable supply for each order.' },
   { icon: Truck, title: 'Delivered to site', text: 'Transport arranged for your project and location.' },
 ]
+
+// Attention-grabbing material descriptions for category cards and their sub-images.
+// Each names the block type and highlights MEKABRICKS vibrated blocks.
+const materialCaptionKeys = {
+  foundation: ['materialFoundation1', 'materialFoundation2', 'materialFoundation3'],
+  building: ['materialBuilding1', 'materialBuilding2', 'materialBuilding3'],
+  'floor-decking': ['materialDecking1', 'materialDecking2', 'materialDecking3'],
+  paving: ['materialPaving1', 'materialPaving2', 'materialPaving3'],
+  cement: ['materialCement1', 'materialCement2', 'materialCement3'],
+}
+
+export const materialCaptionKey = (categoryId, index) => {
+  const keys = materialCaptionKeys[categoryId]
+  return keys ? keys[index % keys.length] : null
+}
 
 export const galleryImages = products.flatMap((product) => product.items.map((item, index) => ({
   name: `${product.name} · Photo ${index + 1}`,

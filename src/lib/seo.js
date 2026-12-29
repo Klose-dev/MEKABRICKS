@@ -80,6 +80,7 @@ export const applySeo = ({ language, categoryId = null }) => {
       name: 'MEKABRICKS',
       url: siteUrl,
       telephone: `+${whatsappPhoneNumber}`,
+      email: business.email || undefined,
       image: absolute(logo),
       description: fallback.description,
       areaServed: ['Cameroon', 'Yaoundé', 'Douala'],
@@ -87,6 +88,7 @@ export const applySeo = ({ language, categoryId = null }) => {
       contactPoint: {
         '@type': 'ContactPoint',
         telephone: `+${whatsappPhoneNumber}`,
+        email: business.email || undefined,
         contactType: 'sales',
         availableLanguage: ['English', 'French'],
       },

@@ -6,7 +6,7 @@ export const legalCopy = {
       sections: [
         {
           heading: 'Who we are',
-          body: ['MEKABRICKS is a concrete products manufacturer and supplier serving projects across Cameroon, including Yaoundé and Douala. You can contact us on +237 658 622 178 or through WhatsApp.'],
+          body: ['MEKABRICKS is a concrete products manufacturer and supplier serving projects across Cameroon, including Yaoundé and Douala. You can contact us on +237 658 622 178, by email at Couragemenumeka@gmail.com or through WhatsApp.'],
         },
         {
           heading: 'What this website stores',
@@ -22,7 +22,7 @@ export const legalCopy = {
         },
         {
           heading: 'Your choices',
-          body: ['You can ask MEKABRICKS about the information you have sent, request a copy or ask for it to be corrected or deleted by contacting us on +237 658 622 178 or WhatsApp.'],
+          body: ['You can ask MEKABRICKS about the information you have sent, request a copy or ask for it to be corrected or deleted by contacting us on +237 658 622 178, by email at Couragemenumeka@gmail.com or on WhatsApp.'],
         },
       ],
     },
@@ -56,7 +56,7 @@ export const legalCopy = {
       sections: [
         {
           heading: 'Qui nous sommes',
-          body: ['MEKABRICKS est un fabricant et fournisseur de produits en béton au service des projets partout au Cameroun, notamment à Yaoundé et Douala. Vous pouvez nous contacter au +237 658 622 178 ou sur WhatsApp.'],
+          body: ['MEKABRICKS est un fabricant et fournisseur de produits en béton au service des projets partout au Cameroun, notamment à Yaoundé et Douala. Vous pouvez nous contacter au +237 658 622 178, par e-mail à Couragemenumeka@gmail.com ou sur WhatsApp.'],
         },
         {
           heading: 'Ce que ce site enregistre',
@@ -72,7 +72,7 @@ export const legalCopy = {
         },
         {
           heading: 'Vos choix',
-          body: ['Vous pouvez demander à MEKABRICKS des informations sur les données que vous avez envoyées, en obtenir une copie ou demander leur correction ou leur suppression en nous contactant au +237 658 622 178 ou sur WhatsApp.'],
+          body: ['Vous pouvez demander à MEKABRICKS des informations sur les données que vous avez envoyées, en obtenir une copie ou demander leur correction ou leur suppression en nous contactant au +237 658 622 178, par e-mail à Couragemenumeka@gmail.com ou sur WhatsApp.'],
         },
       ],
     },

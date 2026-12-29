@@ -9,8 +9,9 @@ const outputRoot = path.join(imagesRoot, 'optimized')
 const manifestPath = path.join(root, 'src', 'data', 'imageManifest.js')
 
 const folderSlugs = {
-  'Bilding Blocks': 'building',
+  'Building Blocks': 'building',
   'Floor decking blocks': 'floor-decking',
+  'foundation blocks': 'foundation',
   'Paving Blocks': 'paving',
   cement: 'cement',
 }

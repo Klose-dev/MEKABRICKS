@@ -24,6 +24,8 @@ const manifest = (await import('../src/data/imageManifest.js')).default
 const productDetails = (await import('../src/data/productDetails.js')).productDetails
 const legalCopy = (await import('../src/data/legalCopy.js')).legalCopy
 const uiCopy = (await import('../src/data/uiCopy.js')).default
+const { videos } = await import('../src/data/videos.js')
+const { products, materialCaptionKey } = await import('../src/data/content.js')
 
 const productIds = ['foundation', 'building', 'floor-decking', 'paving', 'cement', 'other-cement-materials']
 const languages = ['en', 'fr']
@@ -60,6 +62,27 @@ for (const [key, entry] of Object.entries(manifest)) {
   }
 }
 
+for (const video of videos) {
+  check(await exists(path.join('public', video.file)), `Missing video file: ${video.file}`)
+  check(await exists(path.join('public', video.posterFile)), `Missing video poster: ${video.posterFile}`)
+  check(Boolean(uiCopy.en[video.titleKey] && uiCopy.fr[video.titleKey]), `Missing bilingual video title: ${video.titleKey}`)
+}
+
+for (const product of products) {
+  if (!materialCaptionKey(product.id, 0)) continue
+  for (let index = 0; index < 3; index++) {
+    const key = materialCaptionKey(product.id, index)
+    check(Boolean(key), `Missing material description key: ${product.id} #${index + 1}`)
+    for (const language of languages) {
+      const copy = uiCopy[language]?.[key]
+      check(Boolean(copy), `Missing material description: ${language}/${key}`)
+      const phrase = language === 'en' ? /vibrated blocks?/i : /blocs? vibrés?/i
+      check(phrase.test(copy || ''), `Material description must mention vibrated block: ${language}/${key}`)
+      check(!/[-–—]/.test(copy || ''), `Material description must not use a dash to link words: ${language}/${key}`)
+    }
+  }
+}
+
 check(manifestSource.includes('export default'), 'Image manifest is not an ES module export')
 check(await exists('public/robots.txt'), 'Missing public/robots.txt')
 check(contentSource.includes('whatsappPhoneNumber'), 'WhatsApp phone number export missing')
@@ -73,4 +96,4 @@ if (failures.length) {
   process.exit(1)
 }
 
-console.log(`Site checks passed: ${Object.keys(manifest).length} images, ${productIds.length} categories, ${englishKeys.length} bilingual UI strings.`)
+console.log(`Site checks passed: ${Object.keys(manifest).length} images, ${videos.length} videos, ${productIds.length} categories, ${englishKeys.length} bilingual UI strings.`)

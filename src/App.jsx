@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDownRight,
   ArrowLeft,
@@ -14,6 +14,7 @@ import {
   Download,
   Factory,
   ImageOff,
+  Mail,
   MapPin,
   Menu,
   Moon,
@@ -24,6 +25,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingBasket,
+  Star,
   Sun,
   Truck,
   X,
@@ -31,6 +33,7 @@ import {
 import {
   assetUrl,
   business,
+  materialCaptionKey,
   heroSlides,
   logo,
   phoneDisplay,
@@ -42,6 +45,11 @@ import {
 import { legalCopy } from './data/legalCopy.js'
 import { productDetail } from './data/productDetails.js'
 import uiCopy from './data/uiCopy.js'
+import ImageWithFallback from './components/ui/ImageWithFallback.jsx'
+import GlassFolder from './components/ui/glass-folder-cards.jsx'
+import DitherTransition from './components/ui/DitherTransition.jsx'
+const LocationMap = lazy(() => import('./components/LocationMap.jsx'))
+const VideoSection = lazy(() => import('./components/VideoSection.jsx'))
 import './index.css'
 import { withTransition } from './lib/transition.js'
 import { useReveal } from './hooks/useReveal.js'
@@ -68,8 +76,10 @@ const navigation = [
   ['about', 'navAbout'],
   ['products', 'navProducts'],
   ['gallery', 'navGallery'],
+  ['videos', 'navVideos'],
   ['calculator', 'navCalculator'],
   ['location', 'navLocation'],
+  ['feedback', 'navFeedback'],
   ['contact', 'navContact'],
 ]
 
@@ -191,11 +201,22 @@ function App() {
   const [wallHeight, setWallHeight] = useState('3')
   const [openings, setOpenings] = useState('4')
   const [waste, setWaste] = useState('5')
-  const [blockFace, setBlockFace] = useState('40 × 20 cm')
+  const [blockLength, setBlockLength] = useState('40')
+  const [blockHeight, setBlockHeight] = useState('20')
+  const [mortarJoint, setMortarJoint] = useState('10')
   const [contactName, setContactName] = useState('')
   const [projectLocation, setProjectLocation] = useState('')
   const [enquiry, setEnquiry] = useState('')
+  const [feedbackRating, setFeedbackRating] = useState(0)
+  const [feedbackHover, setFeedbackHover] = useState(0)
+  const [feedbackName, setFeedbackName] = useState('')
+  const [feedbackMessage, setFeedbackMessage] = useState('')
+  const [feedbackStatus, setFeedbackStatus] = useState('')
   const [footerVisible, setFooterVisible] = useState(false)
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [contactStatus, setContactStatus] = useState('')
+  const [contactSent, setContactSent] = useState(false)
+  const [feedbackSent, setFeedbackSent] = useState(false)
   const menuButtonRef = useRef(null)
   const footerRef = useRef(null)
   const categoryHeadingRef = useRef(null)
@@ -215,6 +236,20 @@ function App() {
     const timer = window.setTimeout(() => setQuoteStatus(''), 4200)
     return () => window.clearTimeout(timer)
   }, [quoteStatus])
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setScrollProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return undefined
@@ -412,17 +447,24 @@ function App() {
   const wallArea = Math.max(0, Number(wallLength) * Number(wallHeight))
   const openingArea = Math.max(0, Number(openings))
   const netArea = wallArea - openingArea
-  const estimateInvalid = ![wallArea, openingArea, Number(waste)].every(Number.isFinite)
+  const blockL = Number(blockLength) / 100
+  const blockH = Number(blockHeight) / 100
+  const jointM = Number(mortarJoint) / 1000
+  const blockFaceArea = (blockL + jointM) * (blockH + jointM)
+  const blocksPerSqm = blockFaceArea > 0 ? 1 / blockFaceArea : 0
+  const estimateInvalid = ![wallArea, openingArea, Number(waste), blockL, blockH, jointM].every(Number.isFinite)
     || Number(wallLength) <= 0
     || Number(wallHeight) <= 0
     || openingArea < 0
     || openingArea >= wallArea
     || Number(waste) < 0
-  const blockFaceArea = blockFace === '40 × 15 cm' ? 0.06 : 0.08
-  const blocksBeforeWaste = estimateInvalid ? 0 : Math.ceil(netArea / blockFaceArea)
-  const estimatedBlocks = estimateInvalid
-    ? 0
-    : Math.ceil((netArea / blockFaceArea) * (1 + Number(waste) / 100))
+    || blockL <= 0
+    || blockH <= 0
+    || jointM < 0
+    || blockFaceArea <= 0
+  const blocksBeforeWaste = estimateInvalid ? 0 : Math.ceil(netArea * blocksPerSqm)
+  const wasteBlocks = estimateInvalid ? 0 : Math.max(0, Math.ceil(netArea * blocksPerSqm * (Number(waste) / 100)))
+  const estimatedBlocks = estimateInvalid ? 0 : Math.ceil(netArea * blocksPerSqm * (1 + Number(waste) / 100))
   const rollingEstimate = useRollingNumber(estimatedBlocks)
 
   const galleryImages = useMemo(() => products.flatMap((product) => product.items.map((item, index) => ({
@@ -560,10 +602,10 @@ function App() {
   }
 
   const sendEstimate = () => {
-    trackEvent('calculator_estimate', { blocks: estimatedBlocks, blockFace })
+    trackEvent('calculator_estimate', { blocks: estimatedBlocks, blockLength, blockHeight, mortarJoint })
     const text = language === 'fr'
-      ? `Bonjour MEKABRICKS, merci de confirmer un devis pour ${estimatedBlocks} blocs. Mur : ${wallLength} m × ${wallHeight} m. Ouvertures : ${openings} m². Face du bloc : ${blockFace}. Marge de perte : ${waste} %.`
-      : `Hello MEKABRICKS, please confirm a quotation for ${estimatedBlocks} blocks. Wall: ${wallLength} m × ${wallHeight} m. Openings: ${openings} m². Block face: ${blockFace}. Waste allowance: ${waste}%.`
+      ? `Bonjour MEKABRICKS, merci de confirmer un devis pour ${estimatedBlocks} blocs. Mur : ${wallLength} m × ${wallHeight} m. Ouvertures : ${openings} m². Bloc : ${blockLength} × ${blockHeight} cm. Joint mortier : ${mortarJoint} mm. Marge de perte : ${waste} %. Surface nette : ${Math.max(0, netArea).toFixed(2)} m².`
+      : `Hello MEKABRICKS, please confirm a quotation for ${estimatedBlocks} blocks. Wall: ${wallLength} m × ${wallHeight} m. Openings: ${openings} m². Block: ${blockLength} × ${blockHeight} cm. Mortar joint: ${mortarJoint} mm. Waste allowance: ${waste}%. Net area: ${Math.max(0, netArea).toFixed(2)} m².`
     trackEvent('whatsapp_click', { source: 'calculator' })
     window.open(whatsappLink(text), '_blank', 'noopener,noreferrer')
   }
@@ -578,6 +620,25 @@ function App() {
     window.open(whatsappLink(text), '_blank', 'noopener,noreferrer')
   }
 
+  const sendFeedback = (event) => {
+    event.preventDefault()
+    if (feedbackRating < 1) {
+      setFeedbackStatus(c('feedbackSelectRating'))
+      return
+    }
+    const stars = '★'.repeat(feedbackRating) + '☆'.repeat(5 - feedbackRating)
+    const nameLine = feedbackName.trim() || (language === 'fr' ? 'Non indiqué' : 'Not provided')
+    const text = language === 'fr'
+      ? `Bonjour MEKABRICKS, je souhaite partager un avis.\nNote : ${feedbackRating}/5 ${stars}\nNom : ${nameLine}\nAvis : ${feedbackMessage}`
+      : `Hello MEKABRICKS, I would like to share feedback.\nRating: ${feedbackRating}/5 ${stars}\nName: ${nameLine}\nFeedback: ${feedbackMessage}`
+    trackEvent('feedback_submit', { rating: feedbackRating })
+    trackEvent('whatsapp_click', { source: 'feedback_form' })
+    setFeedbackStatus(c('feedbackThanks'))
+    setFeedbackSent(true)
+    window.setTimeout(() => setFeedbackSent(false), 2200)
+    window.open(whatsappLink(text), '_blank', 'noopener,noreferrer')
+  }
+
   const toggleSaved = (id) => {
     const nowSaved = !savedCategories.includes(id)
     setSavedCategories((current) => nowSaved ? [...current, id] : current.filter((item) => item !== id))
@@ -586,14 +647,26 @@ function App() {
 
   const changeLanguage = (nextLanguage) => {
     if (nextLanguage === language) return
-    setLanguage(nextLanguage)
+    withTransition(() => setLanguage(nextLanguage))
     trackEvent('language_change', { language: nextLanguage })
   }
 
-  const toggleTheme = () => {
+  const toggleTheme = (event) => {
     const nextTheme = theme === 'light' ? 'dark' : 'light'
-    setTheme(nextTheme)
+    const rect = event?.currentTarget?.getBoundingClientRect()
+    const x = rect ? rect.left + rect.width / 2 : (event?.clientX ?? window.innerWidth / 2)
+    const y = rect ? rect.top + rect.height / 2 : (event?.clientY ?? window.innerHeight / 2)
+    const maxX = Math.max(x, window.innerWidth - x)
+    const maxY = Math.max(y, window.innerHeight - y)
+    const radius = Math.hypot(maxX, maxY)
+    const root = document.documentElement
+    root.style.setProperty('--theme-x', `${x}px`)
+    root.style.setProperty('--theme-y', `${y}px`)
+    root.style.setProperty('--theme-r', `${radius}px`)
+    root.dataset.themeFlow = 'switch'
+    withTransition(() => setTheme(nextTheme))
     trackEvent('theme_toggle', { theme: nextTheme })
+    window.setTimeout(() => { delete root.dataset.themeFlow }, 900)
   }
 
   const handleAnalyticsChoice = (value) => {
@@ -640,8 +713,14 @@ function App() {
   const legalDocument = legalOpen ? legalCopy[language]?.[legalOpen] || legalCopy.en[legalOpen] : null
   const quoteCount = basket.reduce((total, item) => total + item.quantity, 0)
 
+  const contactProgress = [contactName.trim(), projectLocation.trim(), enquiry.trim()].filter(Boolean).length
+  const contactProgressPct = Math.round((contactProgress / 3) * 100)
+  const feedbackProgress = [feedbackRating > 0, feedbackName.trim(), feedbackMessage.trim()].filter(Boolean).length
+  const feedbackProgressPct = Math.round((feedbackProgress / 3) * 100)
+
   return (
     <div className={`app-shell${menuOpen ? ' mobile-menu-open' : ''}${footerVisible ? ' footer-is-visible' : ''}`} data-theme={theme}>
+      <div className="scroll-progress" aria-hidden="true"><span style={{ width: `${scrollProgress}%` }} /></div>
       <a
         className="skip-link"
         href="#main-content"
@@ -667,6 +746,7 @@ function App() {
         <div className="site-wrap header-inner">
           <a className="brand" href={`${basePath}#home`} onClick={(event) => { event.preventDefault(); navigateTo('home') }} aria-label="MEKABRICKS home">
             <img src={logo} alt="MEKABRICKS" width="106" height="68" />
+            <span className="brand-wordmark"><span className="brand-wordmark-meka">MEKA</span><span className="brand-wordmark-bricks">BRICKS</span></span>
           </a>
           <nav className="desktop-nav" aria-label={language === 'fr' ? 'Navigation principale' : 'Main navigation'}>
             {navigation.map(([id, key]) => <SectionLink key={id} id={id} label={c(key)} active={activeSection === id} onNavigate={navigateTo} />)}
@@ -708,7 +788,7 @@ function App() {
             <div className="hero-copy">
               <p className="hero-eyebrow"><span />{c('heroEyebrow')}</p>
               <h1 id="hero-title">{c('heroLine1')}<br /><em>{c('heroLine2')}</em></h1>
-              <p className="hero-lead">{c('heroBody')}</p>
+              <p className="hero-lead"><TypedText text={c('heroBody')} /></p>
               <div className="hero-actions">
                 <button className="button button-primary" type="button" onClick={() => navigateTo('products')}>{c('exploreProducts')} <ArrowRight size={17} /></button>
                 <a className="button button-whatsapp" href={whatsappLink(language === 'fr' ? 'Bonjour MEKABRICKS, je souhaite demander un devis.' : 'Hello MEKABRICKS, I would like to request a quote.')} onClick={() => trackEvent('whatsapp_click', { source: 'hero' })} target="_blank" rel="noreferrer"><WhatsAppIcon size={17} />{c('whatsappQuote')}</a>
@@ -723,6 +803,7 @@ function App() {
           </div>
           <button className="hero-down" type="button" onClick={() => navigateTo('products')} aria-label={c('exploreProducts')}><ArrowDownRight size={20} /></button>
         </section>
+        <DitherTransition />
 
         <section className="intro-section" aria-labelledby="intro-title">
           <div className="site-wrap intro-grid">
@@ -743,6 +824,7 @@ function App() {
             </div>
           </div>
         </section>
+        <DitherTransition flip />
 
         <section className="catalog-section" id="products" aria-labelledby="catalog-title">
           <div className="site-wrap">
@@ -886,6 +968,13 @@ function App() {
           </div>
         </section>
 
+        <DeferredMount rootMargin="500px 0px" placeholder={<SectionSkeleton label={c('videosTitle')} />}>
+          <Suspense fallback={<SectionSkeleton label={c('videosTitle')} />}>
+            <VideoSection c={c} />
+          </Suspense>
+        </DeferredMount>
+        <DitherTransition />
+
         <section className="calculator-section" id="calculator" aria-labelledby="calculator-title">
           <div className="site-wrap">
             <SectionHeading kicker={c('calculatorKicker')} title={c('calculatorTitle')} description={c('calculatorBody')} headingId="calculator-title" />
@@ -896,16 +985,21 @@ function App() {
                   <NumberField label={c('wallLength')} value={wallLength} setValue={setWallLength} unit="m" min="0.1" step="0.1" />
                   <NumberField label={c('wallHeight')} value={wallHeight} setValue={setWallHeight} unit="m" min="0.1" step="0.1" />
                   <NumberField label={c('openings')} value={openings} setValue={setOpenings} unit={c('squareMetres')} min="0" step="0.1" />
-                  <label className="form-field"><span>{c('blockFace')}</span><select value={blockFace} onChange={(event) => setBlockFace(event.target.value)}><option>40 × 20 cm</option><option>40 × 15 cm</option></select></label>
+                  <NumberField label={language === 'fr' ? 'Longueur du bloc' : 'Block length'} value={blockLength} setValue={setBlockLength} unit="cm" min="1" step="0.1" />
+                  <NumberField label={language === 'fr' ? 'Hauteur du bloc' : 'Block height'} value={blockHeight} setValue={setBlockHeight} unit="cm" min="1" step="0.1" />
+                  <NumberField label={language === 'fr' ? 'Joint de mortier' : 'Mortar joint'} value={mortarJoint} setValue={setMortarJoint} unit="mm" min="0" step="1" />
                   <NumberField label={c('waste')} value={waste} setValue={setWaste} unit="%" min="0" step="1" />
                 </div>
                 <div className="calc-breakdown" aria-label={c('calculatorBreakdown')}>
                   <div><span>{c('grossArea')}</span><b>{wallArea.toFixed(2)} {c('squareMetres')}</b></div>
                   <div><span>{c('lessOpenings')}</span><b>{openingArea.toFixed(2)} {c('squareMetres')}</b></div>
-                  <div><span>{c('coveragePerBlock')}</span><b>{blockFaceArea.toFixed(2)} {c('squareMetres')}</b></div>
+                  <div><span>{c('netArea')}</span><b>{Math.max(0, netArea).toFixed(2)} {c('squareMetres')}</b></div>
+                  <div><span>{c('coveragePerBlock')}</span><b>{blockFaceArea > 0 ? blockFaceArea.toFixed(4) : '0.0000'} {c('squareMetres')}</b></div>
+                  <div><span>{language === 'fr' ? 'Blocs par m²' : 'Blocks per m²'}</span><b>{blocksPerSqm > 0 ? blocksPerSqm.toFixed(2) : '0.00'}</b></div>
                   <div><span>{c('blocksBeforeWaste')}</span><b>{blocksBeforeWaste}</b></div>
+                  <div><span>{language === 'fr' ? 'Marge perte' : 'Waste allowance'}</span><b>{wasteBlocks}</b></div>
                 </div>
-                <p className={estimateInvalid ? 'form-help is-error' : 'form-help'}><CircleHelp size={16} />{estimateInvalid ? c('invalidMeasurements') : c('calculatorAssumptions')}</p>
+                <p className={estimateInvalid ? 'form-help is-error' : 'form-help'}><CircleHelp size={16} />{estimateInvalid ? c('invalidMeasurements') : (language === 'fr' ? `Formule : ((longueur + joint) × (hauteur + joint)) = surface par bloc. Blocs = surface nette / surface par bloc, plus marge de perte. Confirmez avec l'équipe MEKABRICKS.` : `Formula: ((block length + joint) × (block height + joint)) = area per block. Blocks = net area / area per block, plus waste allowance. Confirm with the MEKABRICKS team.`)}</p>
               </form>
               <div className="estimate-panel" aria-live="polite">
                 <p className="eyebrow">{c('estimateLabel')}</p>
@@ -924,20 +1018,73 @@ function App() {
           <div className="site-wrap location-layout">
             <div className="location-copy"><p className="eyebrow">{c('mapKicker')}</p><h2 id="location-title">{c('mapTitle')}</h2><p>{c('mapBody')}</p>
               <div className="location-card"><span className="location-icon"><MapPin size={21} /></span><div><strong>{business.address || c('locationNotConfirmed')}</strong><p>{business.address || c('locationFallback')}</p></div></div>
-              <p className="map-scroll-hint"><MapPin size={16} />{c('mapScrollHint')}</p>
             </div>
-            <div className={`map-live-wrap${confirmedAddress ? '' : ' is-area-only'}`}>
-              <iframe className="map-embed" title={confirmedAddress || (language === 'fr' ? 'Carte Google Maps du Cameroun' : 'Google Maps view of Cameroon')} src={`https://www.google.com/maps?q=${encodeURIComponent(mapSearchArea)}&z=${confirmedAddress ? 15 : 6}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-              {!confirmedAddress && <div className="map-area-note"><MapPin size={16} /><span>{language === 'fr' ? 'Carte centrée sur le Cameroun ; adresse exacte de MEKABRICKS à confirmer. Projets servis partout au Cameroun, notamment à Yaoundé et Douala.' : 'Map centered on Cameroon; exact MEKABRICKS address is not confirmed. Serving projects across Cameroon, including Yaoundé and Douala.'}</span></div>}
+            <div className="map-live-wrap">
+              <DeferredMount rootMargin="600px 0px" placeholder={<MapSkeleton label={c('locationKicker')} />}>
+                <Suspense fallback={<MapSkeleton label={c('locationKicker')} />}>
+                  <LocationMap language={language} theme={theme} t={c} address={business.address} />
+                </Suspense>
+              </DeferredMount>
             </div>
           </div>
         </section>
+        <DitherTransition flip />
 
         <section className="faq-section" id="faq" aria-labelledby="faq-title">
           <div className="site-wrap"><SectionHeading kicker={c('faqKicker')} title={c('faqTitle')} description={c('faqBody')} headingId="faq-title" />
             <div className="faq-grid">{FAQ_NUMBERS.map((number) => <details className="faq-card" key={number}><summary>{c(`faqQuestion${number}`)}<Plus size={18} /></summary><p>{c(`faqAnswer${number}`)}</p></details>)}</div>
           </div>
         </section>
+
+        <section className="feedback-section" id="feedback" aria-labelledby="feedback-title">
+          <div className="site-wrap feedback-layout">
+            <div className="feedback-intro">
+              <p className="eyebrow">{c('feedbackKicker')}</p>
+              <h2 id="feedback-title">{c('feedbackTitle')}</h2>
+              <p>{c('feedbackBody')}</p>
+              <div className="feedback-score" aria-hidden="true">
+                <span className="feedback-score-number">5.0</span>
+                <div className="feedback-score-stars">{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={18} fill="currentColor" />)}</div>
+              </div>
+            </div>
+            <form className="feedback-form" onSubmit={sendFeedback}>
+              <div className="form-progress" aria-label={language === 'fr' ? 'Progression du formulaire' : 'Form progress'}>
+                <div className="form-progress-head"><span>{language === 'fr' ? 'Progression' : 'Progress'}</span><strong>{feedbackProgressPct}%</strong></div>
+                <div className="form-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={feedbackProgressPct}><span style={{ width: `${feedbackProgressPct}%` }} /></div>
+              </div>
+              <fieldset className="feedback-rating-field">
+                <legend>{c('feedbackRatingLabel')}</legend>
+                <div className="feedback-stars" role="radiogroup" aria-label={c('feedbackRatingLabel')} onMouseLeave={() => setFeedbackHover(0)}>
+                  {[1, 2, 3, 4, 5].map((value) => {
+                    const active = value <= (feedbackHover || feedbackRating)
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={feedbackRating === value}
+                        aria-label={`${value} ${value === 1 ? c('feedbackStar') : c('feedbackStars')}`}
+                        className={`feedback-star${active ? ' is-active' : ''}`}
+                        onMouseEnter={() => setFeedbackHover(value)}
+                        onFocus={() => setFeedbackHover(value)}
+                        onBlur={() => setFeedbackHover(0)}
+                        onClick={() => { setFeedbackRating((current) => (current === value ? 0 : value)); setFeedbackHover(0); setFeedbackStatus('') }}
+                      >
+                        <Star size={30} fill={active ? 'currentColor' : 'none'} />
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="feedback-rating-hint">{feedbackRating > 0 ? `${feedbackRating}/5` : c('feedbackRatingHint')}</p>
+              </fieldset>
+              <label className="form-field"><span>{c('feedbackNameLabel')}</span><input autoComplete="name" value={feedbackName} onChange={(event) => { setFeedbackName(event.target.value); setFeedbackStatus('') }} placeholder={c('feedbackNamePlaceholder')} /><small className="field-hint">{feedbackName.trim() ? (language === 'fr' ? 'Nom ajouté.' : 'Name added.') : (language === 'fr' ? 'Optionnel.' : 'Optional.')}</small></label>
+              <label className="form-field"><span>{c('feedbackMessageLabel')}</span><textarea required rows="4" value={feedbackMessage} onChange={(event) => { setFeedbackMessage(event.target.value); setFeedbackStatus('') }} placeholder={c('feedbackMessagePlaceholder')} /><small className="field-hint">{feedbackMessage.trim() ? `${feedbackMessage.trim().length} ${language === 'fr' ? 'caractères' : 'characters'}` : (language === 'fr' ? 'Écrivez votre avis.' : 'Write your feedback.')}</small></label>
+              {feedbackStatus && <p className={`feedback-status${feedbackSent ? ' is-success' : ''}`} role="status" aria-live="polite">{feedbackStatus}</p>}
+              <button className={`button button-primary${feedbackSent ? ' is-success' : ''}`} type="submit">{feedbackSent ? <Check size={18} /> : <WhatsAppIcon size={18} />}{feedbackSent ? (language === 'fr' ? 'Envoyé' : 'Sent') : c('feedbackSend')}</button>
+            </form>
+          </div>
+        </section>
+        <DitherTransition />
 
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
           <div className="site-wrap contact-layout">
@@ -950,14 +1097,22 @@ function App() {
                 <li><ShieldCheck aria-hidden="true" size={17} />{c('trustPoint2')}</li>
                 <li><Truck aria-hidden="true" size={17} />{c('trustPoint3')}</li>
               </ul>
-              <a className="phone-link" href={`tel:+${whatsappPhoneNumber}`}><Phone size={18} />{phoneDisplay}</a>
+              <div className="contact-direct">
+                <a className="phone-link" href={`tel:+${whatsappPhoneNumber}`}><Phone size={18} />{phoneDisplay}</a>
+                <a className="email-link" href={`mailto:${business.email}`}><Mail size={18} />{business.email}</a>
+              </div>
               <p className="service-area"><MapPin size={16} />{c('serviceArea')}</p>
             </div>
-            <form className="contact-form" onSubmit={sendContact}>
-              <label className="form-field"><span>{c('name')}</span><input required autoComplete="name" value={contactName} onChange={(event) => setContactName(event.target.value)} placeholder={c('namePlaceholder')} /></label>
-              <label className="form-field"><span>{c('projectLocation')}</span><input required autoComplete="address-level2" value={projectLocation} onChange={(event) => setProjectLocation(event.target.value)} placeholder={c('placePlaceholder')} /></label>
-              <label className="form-field"><span>{c('enquiry')}</span><textarea required rows="4" value={enquiry} onChange={(event) => setEnquiry(event.target.value)} placeholder={c('enquiryPlaceholder')} /></label>
-              <DeliveryButton className="button-primary" type="submit"><WhatsAppIcon size={18} />{c('continueWhatsApp')}</DeliveryButton>
+            <form className="contact-form" onSubmit={(event) => { setContactSent(true); setContactStatus(language === 'fr' ? 'Message prêt dans WhatsApp.' : 'Message ready in WhatsApp.'); sendContact(event); window.setTimeout(() => setContactSent(false), 2200) }}>
+              <div className="form-progress" aria-label={language === 'fr' ? 'Progression du formulaire' : 'Form progress'}>
+                <div className="form-progress-head"><span>{language === 'fr' ? 'Progression' : 'Progress'}</span><strong>{contactProgressPct}%</strong></div>
+                <div className="form-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={contactProgressPct}><span style={{ width: `${contactProgressPct}%` }} /></div>
+              </div>
+              <label className="form-field"><span>{c('name')}</span><input required autoComplete="name" value={contactName} onChange={(event) => { setContactName(event.target.value); setContactStatus('') }} placeholder={c('namePlaceholder')} /><small className="field-hint">{contactName.trim() ? (language === 'fr' ? 'Nom ajouté.' : 'Name added.') : (language === 'fr' ? 'Tapez votre nom.' : 'Type your name.')}</small></label>
+              <label className="form-field"><span>{c('projectLocation')}</span><input required autoComplete="address-level2" value={projectLocation} onChange={(event) => { setProjectLocation(event.target.value); setContactStatus('') }} placeholder={c('placePlaceholder')} /><small className="field-hint">{projectLocation.trim() ? (language === 'fr' ? 'Lieu ajouté.' : 'Location added.') : (language === 'fr' ? 'Indiquez le lieu du projet.' : 'Add the project location.')}</small></label>
+              <label className="form-field"><span>{c('enquiry')}</span><textarea required rows="4" value={enquiry} onChange={(event) => { setEnquiry(event.target.value); setContactStatus('') }} placeholder={c('enquiryPlaceholder')} /><small className="field-hint">{enquiry.trim() ? `${enquiry.trim().length} ${language === 'fr' ? 'caractères' : 'characters'}` : (language === 'fr' ? 'Décrivez votre besoin.' : 'Describe what you need.')}</small></label>
+              {contactStatus && <p className="form-status is-success" role="status" aria-live="polite">{contactStatus}</p>}
+              <DeliveryButton className={`button-primary${contactSent ? ' is-success' : ''}`} type="submit">{contactSent ? <Check size={18} /> : <WhatsAppIcon size={18} />}{contactSent ? (language === 'fr' ? 'Envoyé' : 'Sent') : c('continueWhatsApp')}</DeliveryButton>
             </form>
           </div>
         </section>
@@ -973,8 +1128,19 @@ function App() {
       <footer className="site-footer" ref={footerRef}>
         <div className="site-wrap footer-main">
           <div className="footer-brand">
-            <a className="footer-logo-link" href={`${basePath}#home`} aria-label="MEKABRICKS home" onClick={(event) => { event.preventDefault(); navigateTo('home') }}><img src={logo} alt="" width="120" height="88" /></a>
-            <h2>MEKABRICKS</h2><p>{c('footerDescription')}</p>
+            <a className="footer-logo-link" href={`${basePath}#home`} aria-label="MEKABRICKS home" onClick={(event) => { event.preventDefault(); navigateTo('home') }}>
+              <img src={logo} alt="" width="120" height="88" />
+              <span className="brand-wordmark brand-wordmark-footer"><span className="brand-wordmark-meka">MEKA</span><span className="brand-wordmark-bricks">BRICKS</span></span>
+            </a>
+            <p>{c('footerDescription')}</p>
+            <div className="footer-follow">
+              <p className="footer-follow-label">{c('followUs')}</p>
+              <div className="footer-socials" aria-label={c('socialLinks')}>
+                <a className="footer-social-link" href={business.tiktok || 'https://www.tiktok.com/'} target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><TikTokIcon size={18} /></a>
+                <a className="footer-social-link" href={whatsappLink(language === 'fr' ? 'Bonjour MEKABRICKS.' : 'Hello MEKABRICKS.')} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp" onClick={() => trackEvent('whatsapp_click', { source: 'footer_social' })}><WhatsAppIcon size={18} /></a>
+                <a className="footer-social-link" href={business.instagram || 'https://www.instagram.com/'} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><InstagramIcon size={18} /></a>
+              </div>
+            </div>
           </div>
 
           <nav className="footer-nav" aria-label={c('explore')}><h3>{c('footerQuickLinks')}</h3>
@@ -989,6 +1155,7 @@ function App() {
 
           <div className="footer-contact"><h3>{c('footerContactLocation')}</h3>
             <a href={'tel:+' + whatsappPhoneNumber}><Phone size={17} />{phoneDisplay}</a>
+            <a href={`mailto:${business.email}`}><Mail size={17} />{business.email}</a>
             <a href={whatsappLink(language === 'fr' ? 'Bonjour MEKABRICKS.' : 'Hello MEKABRICKS.')} onClick={() => trackEvent('whatsapp_click', { source: 'footer_contact' })} target="_blank" rel="noreferrer"><WhatsAppIcon size={17} />WhatsApp</a>
             <span><MapPin size={17} />{c('footerYaounde')}</span>
             <span className="footer-serving"><MapPin size={17} />{c('footerServingDouala')}</span>
@@ -1055,6 +1222,72 @@ function App() {
   )
 }
 
+function SectionSkeleton({ label = '' }) {
+  return <div className="section-skeleton" aria-hidden="true">
+    <div className="section-skeleton-head">
+      <span className="skeleton-line skeleton-line-kicker" />
+      <span className="skeleton-line skeleton-line-title" />
+      {label ? <span className="skeleton-line skeleton-line-label">{label}</span> : null}
+    </div>
+    <div className="section-skeleton-grid">
+      <div className="skeleton-card" />
+      <div className="skeleton-card" />
+      <div className="skeleton-card" />
+      <div className="skeleton-card" />
+    </div>
+  </div>
+}
+
+function MapSkeleton({ label = '' }) {
+  return <div className="map-skeleton" aria-hidden="true">
+    <div className="map-skeleton-top">
+      <span className="skeleton-line skeleton-line-kicker" />
+      <span className="skeleton-line skeleton-line-title" />
+      {label ? <span className="skeleton-line skeleton-line-label">{label}</span> : null}
+    </div>
+    <div className="map-skeleton-canvas">
+      <div className="map-skeleton-grid" />
+      <div className="map-skeleton-pin" />
+    </div>
+  </div>
+}
+
+function DeferredMount({ rootMargin = '400px 0px', placeholder, children }) {
+  const ref = useRef(null)
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    if (show) return undefined
+    const node = ref.current
+    if (!node || typeof IntersectionObserver === 'undefined') { setShow(true); return undefined }
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setShow(true); obs.disconnect() }
+    }, { rootMargin })
+    obs.observe(node)
+    return () => obs.disconnect()
+  }, [show, rootMargin])
+  return <div ref={ref}>{show ? children : placeholder}</div>
+}
+
+function TypedText({ text, speed = 22 }) {
+  const [value, setValue] = useState('')
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setValue(text)
+      return undefined
+    }
+    setValue('')
+    let i = 0
+    const timer = window.setInterval(() => {
+      i += 1
+      setValue(text.slice(0, i))
+      if (i >= text.length) window.clearInterval(timer)
+    }, speed)
+    return () => window.clearInterval(timer)
+  }, [text, speed])
+  const done = value.length >= text.length
+  return <>{value}<span className={`typing-caret${done ? ' is-done' : ''}`} aria-hidden="true">|</span></>
+}
+
 function SectionLink({ id, label, active, onNavigate, closeMenu = false }) {
   return <a className={active ? 'nav-link is-active' : 'nav-link'} href={`${basePath}#${id}`} aria-current={active ? 'location' : undefined} onClick={(event) => { event.preventDefault(); onNavigate(id) }}>{label}</a>
 }
@@ -1071,7 +1304,12 @@ function SectionHeading({ kicker, title, description, headingId }) {
 }
 
 function CategoryCard({ product, index, name, c, saved, onToggleSaved, onBrowse }) {
-  return <article className="category-card">
+  const files = (product.items || []).slice(0, 6).map((item, i) => ({
+    name: item.labelKey ? c(item.labelKey) : (item.size || `${c('referencePhoto')} ${i + 1}`),
+    meta: c(materialCaptionKey(product.id, i) || 'referencePhoto'),
+    image: item.image,
+  }))
+  return <article className="category-card category-card-folder">
     <button
       aria-label={`${saved ? c('removeSaved') : c('saveCategory')}: ${name}`}
       aria-pressed={saved}
@@ -1082,12 +1320,34 @@ function CategoryCard({ product, index, name, c, saved, onToggleSaved, onBrowse 
     >
       <Bookmark aria-hidden="true" fill={saved ? 'currentColor' : 'none'} size={17} />
     </button>
-    <button type="button" className="category-image-button" onClick={onBrowse} aria-label={`${c('browse')}: ${name}`}>
-      <ImageWithFallback src={product.image} imageData={product.imageData} sizes="(max-width: 420px) 92vw, (max-width: 720px) 46vw, (max-width: 1150px) 31vw, 410px" alt={`${name} · ${c('imagesNote')}`} unavailableLabel={product.items.length ? c('imageUnavailable') : c('noReferencePhotos')} style={{ viewTransitionName: `product-image-${product.id}` }} />
-      <span className="category-index">0{index + 1}</span>
-      <span className="category-image-action">{c('browse')} <ArrowRight size={15} /></span>
-    </button>
-    <div className="category-card-copy"><div><h3>{name}</h3><p>{product.items.length ? `${product.items.length} ${c('referencePhotos')} · ${c('detailsToConfirm')}` : c('noReferencePhotos')}</p></div>
+    <div className="category-folder-wrap">
+      <GlassFolder
+        label={name}
+        meta={`${product.items.length} ${c('referencePhotos')}`}
+        image={product.image}
+        art="none"
+        action="more"
+        width={320}
+        appear={false}
+        seed={index + 2}
+        files={files.length ? files : [{ name: c('noReferencePhotos'), meta: c('detailsToConfirm') }]}
+        menu={[
+          { label: c('seeMore'), onSelect: onBrowse },
+          { label: saved ? c('removeSaved') : c('saveCategory'), onSelect: onToggleSaved },
+        ]}
+        onFileSelect={() => onBrowse()}
+      />
+      <div className="folder-open-hint" aria-hidden="true">
+        <span className="folder-open-hint-text">{c('clickHereToOpen')}</span>
+        <svg className="folder-open-hint-arrow" viewBox="0 0 56 64" width="56" height="64" fill="none">
+          <path d="M10 8C18 10 30 18 40 34C45 43 47 52 48 58" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"/>
+          <path d="M39 54L48 59L53 49" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div className="category-card-copy"><div><h3>{name}</h3>{product.items.length
+      ? <p className="category-hook">{c(materialCaptionKey(product.id, 0))}{' '}<span>{product.items.length} {c('referencePhotos')} · {c('detailsToConfirm')}</span></p>
+      : <p>{c('noReferencePhotos')}</p>}</div>
       <div className="category-card-actions"><button className="text-action" type="button" onClick={onBrowse}>{c('seeMore')} <ArrowRight size={15} /></button></div>
     </div>
   </article>
@@ -1119,10 +1379,11 @@ function CategoryDetail({ product, detail, name, c, language, headingRef, onBack
 
     {product.items.length ? <div className="variation-grid">{product.items.map((item, index) => {
       const itemName = item.labelKey ? c(item.labelKey) : (item.size || `${c('referencePhoto')} ${index + 1}`)
+      const description = c(materialCaptionKey(product.id, index))
       const quantity = quantities[item.id] || 1
       return <article className="variation-card" key={item.id}>
-        <div className="variation-image"><ImageWithFallback src={item.image} imageData={item.imageData} sizes="(max-width: 420px) 92vw, (max-width: 720px) 46vw, (max-width: 1150px) 31vw, 410px" alt={`${name} · ${itemName} · ${c('imagesNote')}`} unavailableLabel={c('imageUnavailable')} style={index === 0 && item.image === product.image ? { viewTransitionName: `product-image-${product.id}` } : undefined} /><span>{c('detailsToConfirm')}</span></div>
-        <div className="variation-copy"><p className="eyebrow">{name}</p><h3>{itemName}</h3>
+        <div className="variation-image"><ImageWithFallback src={item.image} imageData={item.imageData} sizes="(max-width: 420px) 92vw, (max-width: 720px) 46vw, (max-width: 1150px) 31vw, 410px" alt={`${name} · ${itemName} · ${description}`} unavailableLabel={c('imageUnavailable')} style={index === 0 && item.image === product.image ? { viewTransitionName: `product-image-${product.id}` } : undefined} /><span>{c('detailsToConfirm')}</span></div>
+        <div className="variation-copy"><p className="eyebrow">{name}</p><h3>{itemName}</h3><p className="variation-hint">{description}</p>
           {product.id === 'cement' && <div className="cement-specs"><div><span>{c('cementType')}</span><b>{c('detailsToConfirm')}</b></div><div><span>{c('bagWeight')}</span><b>{c('detailsToConfirm')}</b></div></div>}
           <div className="variation-action-row"><label><span>{c('quantity')}{product.id === 'cement' ? ` · ${c('bagUnit')}` : ''}</span><input type="number" min="1" step="1" value={quantity} onChange={(event) => setQuantities((current) => ({ ...current, [item.id]: Math.max(1, Number(event.target.value) || 1) }))} /></label><button className="button button-primary" type="button" onClick={() => onAdd(product, item, quantity)}><Plus size={16} />{c('addOption')}</button></div>
         </div>
@@ -1145,38 +1406,6 @@ function NumberField({ label, value, setValue, unit, min, step }) {
 
 function ProcessStep({ icon, title, detail }) {
   return <div className="process-step"><span className="process-icon">{icon}</span><div><h3>{title}</h3><p>{detail}</p></div></div>
-}
-
-function ImageWithFallback({ src, imageData, alt, unavailableLabel, sizes = '100vw', loading = 'lazy', ...props }) {
-  const [status, setStatus] = useState('loading')
-  const [useOriginal, setUseOriginal] = useState(false)
-  const fallbackLabel = unavailableLabel || (document.documentElement.lang === 'fr' ? 'Image indisponible' : 'Image unavailable')
-  useEffect(() => {
-    setStatus('loading')
-    setUseOriginal(false)
-  }, [src])
-  if (!src || status === 'error') return <span className="image-fallback" role="img" aria-label={alt}><ImageOff size={22} /><span>{fallbackLabel}</span></span>
-  const responsive = imageData?.srcSet && !useOriginal ? imageData : null
-  return <>
-    {status === 'loading' && <span className="image-loading" aria-hidden="true" />}
-    <img
-      src={src}
-      srcSet={responsive?.srcSet}
-      sizes={responsive ? sizes : undefined}
-      width={imageData?.width}
-      height={imageData?.height}
-      alt={alt}
-      loading={loading}
-      decoding="async"
-      className={status === 'loaded' ? 'is-loaded' : 'is-loading'}
-      onLoad={() => setStatus('loaded')}
-      onError={() => {
-        if (responsive) setUseOriginal(true)
-        else setStatus('error')
-      }}
-      {...props}
-    />
-  </>
 }
 
 function useRollingNumber(value) {
@@ -1227,6 +1456,20 @@ function WhatsAppIcon({ size = 18 }) {
   return <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
     <path d="M16.02 3.1C8.91 3.1 3.13 8.78 3.13 15.78c0 2.25.61 4.45 1.78 6.4L3 29l7.1-1.85a13.1 13.1 0 0 0 5.92 1.4h.01c7.1 0 12.88-5.69 12.88-12.68 0-3.39-1.34-6.58-3.77-8.98a12.9 12.9 0 0 0-9.12-3.79Z" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
     <path d="M12.15 9.65c-.27-.6-.55-.61-.81-.62h-.69c-.24 0-.63.09-.96.45-.33.36-1.26 1.22-1.26 2.98s1.29 3.46 1.47 3.7c.18.24 2.49 3.94 6.15 5.36 3.04 1.18 3.66.95 4.32.89.66-.06 2.13-.86 2.43-1.69.3-.83.3-1.54.21-1.69-.09-.15-.33-.24-.69-.42-.36-.18-2.13-1.05-2.46-1.17-.33-.12-.57-.18-.81.18-.24.36-.93 1.17-1.14 1.41-.21.24-.42.27-.78.09-.36-.18-1.52-.56-2.89-1.78-1.07-.95-1.79-2.12-2-2.48-.21-.36-.02-.55.16-.73.16-.16.36-.42.54-.63.18-.21.24-.36.36-.6.12-.24.06-.45-.03-.63-.09-.18-.78-1.94-1.1-2.62Z" fill="currentColor" />
+  </svg>
+}
+
+function InstagramIcon({ size = 18 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.8" />
+    <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.8" />
+    <circle cx="17.3" cy="6.7" r="1" fill="currentColor" />
+  </svg>
+}
+
+function TikTokIcon({ size = 18 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M14.5 3c.3 1.77 1.2 3.3 2.67 4.32A7.2 7.2 0 0 0 20 8.38v2.77a9.7 9.7 0 0 1-4.2-1.12v5.34A5.87 5.87 0 1 1 9.93 9.5v2.9a2.98 2.98 0 1 0 2.1 2.86V3h2.47Z" />
   </svg>
 }
 
