@@ -159,6 +159,7 @@
   .section-heading{display:grid;grid-template-columns:1fr minmax(260px,.7fr);align-items:end;gap:40px;margin-bottom:31px}
   .section-heading h2{font-size:clamp(38px,4.3vw,56px)}
   .section-heading>p{max-width:500px;margin:0 0 4px;color:var(--muted);font-size:13px;line-height:1.75}
+  .about-section,.products-section,.gallery-section,.order-section,.contact-section,.feedback-section,.cert-section,.faq-section,.delivery-section{content-visibility:auto;contain-intrinsic-size:1px 800px}
   .category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .category-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:border-color 180ms ease,transform 180ms ease}
   .category-card:hover{border-color:#b2b6b6;transform:translateY(-2px)}
