@@ -194,6 +194,7 @@ function App() {
   const [retiringHeroSlide, setRetiringHeroSlide] = useState(null)
   const [heroPaused, setHeroPaused] = useState(false)
   const [galleryFilter, setGalleryFilter] = useState(initialRoute.galleryFilter || 'all')
+  const [galleryLimit, setGalleryLimit] = useState(24)
   const [lightboxIndex, setLightboxIndex] = useState(null)
   const [wallLength, setWallLength] = useState('10')
   const [wallHeight, setWallHeight] = useState('3')
@@ -1006,10 +1007,11 @@ function App() {
           <div className="site-wrap">
             <SectionHeading kicker={c('galleryKicker')} title={c('galleryTitle')} description={c('galleryBody')} headingId="gallery-title" />
             <div className="gallery-filters mb-5 flex gap-2 overflow-x-auto pb-2" role="group" aria-label={language === 'fr' ? 'Filtrer les images' : 'Filter images'}>
-              {galleryFilters.map((filter) => <button key={filter.id} type="button" className={galleryFilter === filter.id ? 'filter-chip is-selected' : 'filter-chip'} aria-pressed={galleryFilter === filter.id} onClick={() => { setGalleryFilter(filter.id); setLightboxIndex(null) }}>{filter.label}</button>)}
+              {galleryFilters.map((filter) => <button key={filter.id} type="button" className={galleryFilter === filter.id ? 'filter-chip is-selected' : 'filter-chip'} aria-pressed={galleryFilter === filter.id} onClick={() => { setGalleryFilter(filter.id); setGalleryLimit(24); setLightboxIndex(null) }}>{filter.label}</button>)}
             </div>
-            {visibleGallery.length ? <div className="gallery-grid grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 md:gap-3">
-              {visibleGallery.map((image, index) => {
+            {visibleGallery.length ? <>
+            <div className="gallery-grid grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 md:gap-3">
+              {visibleGallery.slice(0, galleryLimit).map((image, index) => {
                 const product = products.find((entry) => entry.id === image.categoryId)
                 const variant = product?.items?.[image.itemIndex] || null
                 return <button
@@ -1031,7 +1033,9 @@ function App() {
                   </span>
                 </button>
               })}
-            </div> : <div className="empty-state"><ImageOff size={22} /><p>{c('noReferencePhotos')}</p></div>}
+            </div>
+            {visibleGallery.length > galleryLimit && <div className="mt-5 flex justify-center"><button type="button" className="button button-secondary" onClick={() => setGalleryLimit((n) => n + 24)}>{language === 'fr' ? 'Voir plus' : 'Show more'}</button></div>}
+            </> : <div className="empty-state"><ImageOff size={22} /><p>{c('noReferencePhotos')}</p></div>}
           </div>
         </section>
 
