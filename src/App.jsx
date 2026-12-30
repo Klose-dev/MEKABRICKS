@@ -813,7 +813,7 @@ function App() {
           </div>
         </div>
         <div className={`mobile-menu-layer${menuOpen ? ' is-open' : ''}`} aria-hidden={!menuOpen} onClick={(event) => { if (event.target === event.currentTarget) setMenuOpen(false) }}>
-          <nav className="mobile-nav" id="mobile-navigation" aria-label={language === 'fr' ? 'Navigation mobile' : 'Mobile navigation'} inert={!menuOpen}>
+          <nav className="mobile-nav" id="mobile-navigation" aria-label={language === 'fr' ? 'Navigation mobile' : 'Mobile navigation'}>
             {navigation.map(([id, key]) => <SectionLink key={id} id={id} label={c(key)} active={activeSection === id} onNavigate={navigateTo} closeMenu />)}
           </nav>
         </div>
